@@ -1,0 +1,7 @@
+dist
+dist-server
+node_modules
+package-lock.json
+test-results
+playwright-report
+docs/statues-plan.md
