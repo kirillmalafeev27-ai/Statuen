@@ -4,7 +4,6 @@ import { isLit, type BeamInput } from './beam';
 import { dangerLevel, rimLevel } from './danger';
 import type { DangerLevel, DenyReason, GameEvent, LampLevel, TouchCause } from './events';
 import {
-  dirVector,
   manhattan,
   neighbor,
   ptOf,
@@ -458,8 +457,3 @@ export function intentPrize(s: GameState): 'key' | 'lost' | 'exit' | null {
   if (s.keys.some((k) => !k.taken && k.cell === to)) return 'key';
   return !s.lostFound && s.hall.lost.cell === to ? 'lost' : null;
 }
-
-export const facingAngle = (d: Dir): number => {
-  const v = dirVector(d);
-  return Math.atan2(v.y, v.x);
-};

@@ -296,6 +296,20 @@
 .hud__lost.is-new {
   animation: hud-new 0.6s var(--spring);
 }
+.hud__key.is-missing {
+  animation: hud-miss 0.5s ease;
+}
+@keyframes hud-miss {
+  25% {
+    transform: translateY(-4px) rotate(-9deg);
+  }
+  50% {
+    transform: translateY(0) rotate(8deg);
+  }
+  75% {
+    transform: translateY(-2px) rotate(-5deg);
+  }
+}
 @keyframes hud-new {
   0% {
     transform: scale(1.9) rotate(-24deg);
@@ -1817,7 +1831,8 @@
 
 /* ── итоги ── */
 .results {
-  justify-content: center;
+  /* по середине ставят поля заголовка и кнопок: не поместилось — листается с самого верха */
+  justify-content: flex-start;
   gap: clamp(8px, 1.7cqh, 17px);
   overflow: hidden auto;
   scrollbar-width: none;
@@ -3017,6 +3032,10 @@
 }
 .is-landscape.is-compact .results__cards {
   gap: 20px;
+}
+.is-landscape.is-compact .results__news {
+  display: flex;
+  gap: 18px;
 }
 .is-landscape.is-compact .result--photo {
   flex-basis: 220px;

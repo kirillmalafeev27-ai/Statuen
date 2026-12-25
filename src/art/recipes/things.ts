@@ -184,11 +184,10 @@ export function drawKey(ctx: Ctx, pattern: PatternKind | null): void {
   });
   put('M-7.4 -7 L7.4 -7 L6.4 0 L-6.4 0 Z', { shade: 2, w: 2 });
   // ушко клевером
-  const bow = put(
+  put(
     'M0 -40 C10 -46 21 -36 16 -27 C24 -22 19 -8 8 -10 C5 -5 -5 -5 -8 -10 C-19 -8 -24 -22 -16 -27 C-21 -36 -10 -46 0 -40 Z M0 -30 C-7 -30 -9 -18 0 -17 C9 -18 7 -30 0 -30 Z',
     { shade: 5 },
   );
-  void bow;
   ctx.restore();
   // дырка в ушке: сквозь неё видно пол
   ctx.save();
@@ -202,8 +201,7 @@ export function drawKey(ctx: Ctx, pattern: PatternKind | null): void {
   ctx.restore();
   // бирка на верёвочке
   ink(ctx, 'M-10 -21 C-22 -16 -24 -6 -22 2', palette.hero.ink, { w: 2, off: [0, 0] });
-  const tag = put('M-29 2 L-22 -3 L-13 1 L-12 25 L-30 27 Z', { shade: 3, tone: 'light', w: 2.1 });
-  void tag;
+  put('M-29 2 L-22 -3 L-13 1 L-12 25 L-30 27 Z', { shade: 3, tone: 'light', w: 2.1 });
   if (pattern) fill(ctx, place(motif(pattern, 6.6), -21.4, 14), palette.hero.ink);
   else ink(ctx, 'M-26 9 L-17 8 M-26 15 L-17 14 M-26 21 L-20 20.4', palette.keySide, { w: 1.8, off: [0, 0] });
 }

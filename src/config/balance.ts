@@ -181,7 +181,9 @@ export const balance = {
     fadeTallMs: 140,
     markInMs: 140,
     lockInMs: 160,
-    denyMs: 260,
+    denyMs: 320,
+    /** ушёл от красных глаз — вытирает лоб */
+    reliefMs: 720,
     crackInMs: 180,
     pathStepMs: 35,
     /** глаза: раскрываются и моргают */
@@ -196,7 +198,6 @@ export const balance = {
     surrEveryMs: 10_000,
     haltEveryMs: 6000,
     tappEveryMs: 1400,
-    hopplaEveryMs: 0,
 
     keyFlyMs: 520,
     lostFlyMs: 640,

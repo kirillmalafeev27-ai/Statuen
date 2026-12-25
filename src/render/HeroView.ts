@@ -46,6 +46,10 @@ export class HeroView {
   private capV = 0;
   /** насколько втянута голова: красные глаза рядом */
   private duck = 0;
+  /** вытирает лоб: 1 … 0 */
+  private wipe = 0;
+  /** качает головой «туда нельзя»: 1 … 0 */
+  private nope = 0;
   scared = false;
   weak = false;
   calm = false;
@@ -91,6 +95,8 @@ export class HeroView {
     this.root.add([...order.map((x) => x.rim), ...order.map((x) => x.color)]);
     // хвост шарфа — под рукой с фонарём, но поверх пальто
     this.root.addAt(this.tail, this.root.length - (this.view === 'back' ? 0 : 1));
+    // рука у лба — перед лицом
+    if (this.wipe > 0 && this.view !== 'back') this.root.bringToTop(p.arm.color);
   }
 
   get feet(): Spot {
@@ -126,6 +132,15 @@ export class HeroView {
     this.duck = Math.max(this.duck, 1);
     this.blinkT = 0;
   }
+  /** Пронесло: свободная рука вытирает лоб */
+  relief(): void {
+    this.wipe = 1;
+    this.arrange();
+  }
+  /** Туда нельзя */
+  shakeHead(): void {
+    if (!this.calm) this.nope = 1;
+  }
 
   update(dt: number, angle: number): void {
     this.t += dt;
@@ -136,6 +151,11 @@ export class HeroView {
       y: this.from.y + (this.to.y - this.from.y) * u,
     };
     this.press = Math.max(0, this.press - dt / 0.22);
+    this.nope = Math.max(0, this.nope - (dt * 1000) / balance.anim.denyMs);
+    if (this.wipe > 0) {
+      this.wipe = Math.max(0, this.wipe - (dt * 1000) / balance.anim.reliefMs);
+      if (this.wipe === 0) this.arrange();
+    }
     if (this.hopT < 1) this.hopT = Math.min(1, this.hopT + dt / 0.34);
     this.duck += ((this.scared ? 1 : 0) - this.duck) * Math.min(1, dt * 9);
     if (this.capY > 0 || this.capV > 0) {
@@ -206,9 +226,14 @@ export class HeroView {
     put(parts.legR, 10, -24, -swing, sideways ? side : 1);
     const duck = this.duck * 5;
     put(parts.body, 0, -26, 0, side);
-    put(parts.arm, -19 * side, -65 + duck * 0.3, (0.12 + step * 0.4) * side, -side);
-    put(parts.head, shiver * 0.5, -72 + duck, 0, side);
-    put(parts.cap, shiver * 0.6, -72 + duck - this.capY * 0.12, this.capY * 0.004, side);
+    // рука взлетает ко лбу, трёт его и опускается
+    const up = ease.inOut(Math.min(1, Math.sin(this.wipe * Math.PI) * 1.7));
+    const rub = calm ? 0 : Math.sin(this.t * 24) * 0.13 * up;
+    const arm = (0.12 + step * 0.4) * (1 - up) - (2.68 + rub) * up;
+    put(parts.arm, (-19 + up * 2) * side, -65 + duck * 0.3 - up * 2, arm * side, -side, 1 + up * 0.36);
+    const no = Math.sin(this.nope * Math.PI * 4) * 4.2 * this.nope;
+    put(parts.head, shiver * 0.5 + no, -72 + duck, 0, side);
+    put(parts.cap, shiver * 0.6 + no, -72 + duck - this.capY * 0.12, this.capY * 0.004, side);
     put(parts.knot, 0, -72 + duck * 0.5, 0, side);
     // рука: плечо со стороны луча, рывок отдачи при нажатии рычага
     const back = this.view === 'back';

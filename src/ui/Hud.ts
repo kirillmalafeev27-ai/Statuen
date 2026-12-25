@@ -228,6 +228,10 @@ export class Hud {
     const n = this.slots[i];
     if (n) restart(n, 'is-new');
   }
+  /** Дверь заперта: недостающие ключи напомнили о себе */
+  missKeys(): void {
+    for (const n of this.slots) if (!n.classList.contains('is-on')) restart(n, 'is-missing');
+  }
   bumpLost(): void {
     restart(this.lost, 'is-new');
   }

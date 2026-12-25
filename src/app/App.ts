@@ -879,6 +879,9 @@ export class App {
         case 'LAMP':
           this.lessonSoon();
           break;
+        case 'DENIED':
+          if (e.reason === 'exitLocked') this.hud.missKeys();
+          break;
         case 'WON':
         case 'PETRIFIED':
           this.finish(state);

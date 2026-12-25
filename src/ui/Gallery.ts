@@ -201,7 +201,6 @@ export class Gallery {
         setTimeout(() => node.remove(), 230);
       }
     }
-    let last: HTMLElement | null = null;
     for (const e of list) {
       let node = this.hung.get(e.key);
       if (!node) {
@@ -213,9 +212,7 @@ export class Gallery {
         if (!quiet)
           this.strip.scrollTo({ left: node.offsetLeft - this.strip.clientWidth / 2, behavior: 'smooth' });
       }
-      last = node;
     }
-    void last;
     this.spare.hidden = list.length > 0;
   }
 

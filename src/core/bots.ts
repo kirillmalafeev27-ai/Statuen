@@ -6,7 +6,6 @@ import {
   DIRS,
   angleOf,
   around,
-  dirBetween,
   manhattan,
   neighbor,
   ptOf,
@@ -306,5 +305,3 @@ export function botPlan(s: GameState, bot: BotKind, table: LateTable): BotPlan {
   }
   return { dir: best.dir, goal, path };
 }
-
-export const stepTo = (s: GameState, cell: Cell): Dir | null => dirBetween(s.hero.cell, cell);

@@ -27,6 +27,16 @@ interface ArtFrame {
   scale: number;
 }
 
+const drawn = new Map<string, CanvasImageSource>();
+
+/**
+ * Заменить процедурную картинку рисованной (план 7.3.3): имя — из `manifest.ts` или `hall:night` и
+ * `hall:lit`. Вызывать до запекания; картинка встаёт в ту же рамку, сцены менять не нужно.
+ */
+export function override(name: string, image: CanvasImageSource): void {
+  drawn.set(name, image);
+}
+
 /** Готовые картинки по именам */
 export class Art {
   readonly frames = new Map<string, ArtFrame>();
@@ -179,6 +189,12 @@ export class Workshop {
       ctx.translate(r.x - r.box[0] * k, r.y - r.box[1] * k);
       ctx.scale(k, k);
       r.draw(ctx);
+      const own = drawn.get(r.name);
+      if (own) {
+        // рецепт уже сообщил, где у статуи глаза; его рисунок уступает место
+        ctx.clearRect(...r.box);
+        ctx.drawImage(own, ...r.box);
+      }
       ctx.restore();
       if (performance.now() - last > 14) {
         onProgress(i / placed.length);
@@ -243,6 +259,8 @@ export class Workshop {
       ctx.scale(k, k);
       ctx.translate(-bounds.x, -bounds.y);
       windows = drawHall(ctx, i ? litPaint(plan.hall) : nightPaint(plan.hall), plan);
+      const own = drawn.get(name);
+      if (own) ctx.drawImage(own, bounds.x, bounds.y, bounds.w, bounds.h);
       if (this.textures.exists(name)) this.textures.remove(name);
       this.textures.addCanvas(name, canvas);
       onProgress((i + 1) / 2);

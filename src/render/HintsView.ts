@@ -3,7 +3,7 @@ import { keys } from '../art/manifest';
 import type { Art } from '../art/Workshop';
 import { balance } from '../config/balance';
 import type { HintLevel } from '../config/levels';
-import { dirBetween, ptOf, type Cell } from '../core/hall';
+import { dirBetween, ptOf, type Cell, type Dir } from '../core/hall';
 import { suggestPath } from '../core/path';
 import { intentCell, isOver, type GameState } from '../core/state';
 import { nextStep } from '../core/statues';
@@ -35,7 +35,6 @@ export class HintsView {
   private markAt: Spot = { x: 0, y: 0 };
   private markIn = 1;
   private lockIn = 1;
-  private deny: { x: number; y: number; t: number } | null = null;
   hidden = false;
 
   constructor(
@@ -144,9 +143,24 @@ export class HintsView {
     });
   }
 
-  /** Сюда нельзя: метка мелькнула и дёрнулась */
-  refuse(cell: Spot): void {
-    this.deny = { ...cell, t: 1 };
+  /** Сюда нельзя: рамка шага мелькнула у преграды и дёрнулась */
+  refuse(from: Cell, dir: Dir, far = 1): void {
+    const p = this.o.at(ptOf(from));
+    const a = ((this.o.dir(dir) - 1) * Math.PI) / 2;
+    const [x, y] = [wx(p.x + Math.cos(a) * far), wy(p.y + Math.sin(a) * far)];
+    const image = this.art.image(this.scene, keys.mark, x, y).setDepth(depth.mark);
+    const k = image.scale;
+    this.anim.run(
+      balance.anim.denyMs,
+      (u) => {
+        const jerk = this.calm ? 0 : Math.sin(u * Math.PI * 5) * 7 * K * (1 - u);
+        image
+          .setPosition(x + jerk, y)
+          .setScale(k * (1 - u * 0.14))
+          .setAlpha(0.8 * (1 - u * u));
+      },
+      { ease: ease.linear, done: () => image.destroy() },
+    );
   }
 
   update(dt: number, statues: readonly StatueView[], beam: BeamView): void {
@@ -163,10 +177,6 @@ export class HintsView {
         .setPosition(this.markAt.x + Math.cos(a) * push, this.markAt.y + Math.sin(a) * push)
         .setScale(this.art.scaleOf(keys.arrow))
         .setAlpha(this.markIn * 0.96);
-    }
-    if (this.deny) {
-      this.deny.t -= dt / (balance.anim.denyMs / 1000);
-      if (this.deny.t <= 0) this.deny = null;
     }
     if (this.lockIn < 1) this.lockIn = Math.min(1, this.lockIn + (dt * 1000) / balance.anim.lockInMs);
     const target = this.lockId === null ? null : statues[this.lockId]!;

@@ -213,6 +213,7 @@ export class GameScene extends Phaser.Scene {
         this.darkT = ms;
       },
       buzz: () => this.buzz(),
+      refuse: (from, dir, far) => this.hints.refuse(from, dir, far),
     });
     this.applyLook(this.look);
     this.place();

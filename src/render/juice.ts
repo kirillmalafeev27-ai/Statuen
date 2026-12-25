@@ -2,7 +2,7 @@ import type { Sound } from '../audio/types';
 import { balance } from '../config/balance';
 import { palette } from '../config/palette';
 import type { GameEvent } from '../core/events';
-import { manhattan, ptOf, type Cell } from '../core/hall';
+import { manhattan, ptOf, type Cell, type Dir } from '../core/hall';
 import type { GameState } from '../core/state';
 import { timeToTouch } from '../core/danger';
 import { nextStep } from '../core/statues';
@@ -37,6 +37,8 @@ export interface Stagehands {
   /** в темноту на миг мигания */
   dark: (ms: number) => void;
   buzz: () => void;
+  /** рамка шага дёрнулась у преграды; `far` — в скольких клетках от сторожа */
+  refuse: (from: Cell, dir: Dir, far: number) => void;
 }
 
 /**
@@ -143,6 +145,8 @@ export class Juice {
           if (state.status !== 'play' || state.statues.some((st) => st.danger === 'danger')) break;
           if (!this.seldom('knapp', 2500)) break;
           s.sound.play('sigh');
+          s.hero.relief();
+          if (!this.calm) s.particles.drops(s.hero.head.x, s.hero.head.y - 14 * K);
           this.say('knapp', s.hero.head, { size: 0.8 });
           break;
         case 'CLOSE':
@@ -207,6 +211,10 @@ export class Juice {
           break;
         case 'DENIED':
           s.sound.play('deny');
+          s.hero.shakeHead();
+          // за стеной клетки нет: рамка упирается в неё
+          s.refuse(state.hero.cell, e.dir, e.reason === 'wall' ? 0.5 : 1);
+          if (e.reason === 'exitLocked') s.world.locked();
           break;
       }
     }

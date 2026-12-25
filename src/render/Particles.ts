@@ -129,6 +129,21 @@ export class Particles {
     }
   }
 
+  /** Капли пота: пронесло */
+  drops(x: number, y: number): void {
+    const r = this.rng;
+    for (const [i, s] of [-1, 1, -0.4].entries())
+      this.add(keys.drop, x + s * 20 * K, y - i * 6 * K, {
+        vx: s * UNIT * (0.75 + r() * 0.4),
+        vy: -UNIT * (0.9 + r() * 0.5),
+        gravity: UNIT * 4,
+        spin: s * 2,
+        life: 0.6 + r() * 0.12,
+        from: 0.95,
+        to: 0.8,
+      });
+  }
+
   /** Звёздочки смыслового цвета: ключ, пропажа, выход */
   stars(x: number, y: number, tint: string, count = 9, spread = 1): void {
     const r = this.rng;

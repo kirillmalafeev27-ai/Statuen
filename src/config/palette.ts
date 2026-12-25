@@ -428,6 +428,7 @@ export const palette = {
   dawn: ['#ffd8a0', '#ff9f7a', '#8f6fb8'] as const,
 
   hero: {
+    sweat: '#d8ecff',
     coat: '#2f4f86',
     coatSide: '#22396a',
     coatLight: '#4670b4',

@@ -108,6 +108,7 @@ export const keys = {
   chip: (i: number): string => `chip:${i % CHIPS}`,
   confetti: (i: number): string => `confetti:${i % 5}`,
   sparkStar: 'spark:star',
+  drop: 'drop',
   puff: 'puff',
   plate: 'plate',
 } as const;
@@ -281,6 +282,13 @@ export function baseRecipes(eyes: EyeMap): Recipe[] {
   );
   add(keys.sparkStar, [-12, -12, 24, 24], (ctx) => {
     fill(ctx, star(10, 5, 0.42), palette.white);
+  });
+  add(keys.drop, [-7, -10, 14, 20], (ctx) => {
+    const drop =
+      'M0 -8 C3 -3 5.4 0 5.4 3.4 C5.4 6.6 3 8.6 0 8.6 C-3 8.6 -5.4 6.6 -5.4 3.4 C-5.4 0 -3 -3 0 -8 Z';
+    fill(ctx, drop, palette.hero.sweat);
+    ink(ctx, drop, palette.hero.ink, { w: 1.5, off: [0, 0] });
+    fill(ctx, ellipse(-1.8, 3.4, 1.3, 2), palette.white);
   });
   add(keys.puff, [-16, -12, 32, 24], (ctx) => {
     ctx.globalAlpha = 0.85;

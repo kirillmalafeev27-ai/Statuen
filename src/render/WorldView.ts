@@ -277,6 +277,19 @@ export class WorldView {
     );
   }
 
+  /** Дверь заперта: табличка качнулась на гвозде */
+  locked(): void {
+    if (this.exitOpen) return;
+    this.anim.run(
+      balance.anim.denyMs * 1.5,
+      (u) => {
+        if (this.calm) this.plaque.setAlpha(1 - Math.sin(u * Math.PI) * 0.5);
+        else this.plaque.setRotation(Math.sin(u * Math.PI * 4) * 0.13 * (1 - u));
+      },
+      { ease: ease.linear, key: 'locked', done: () => this.plaque.setAlpha(1).setRotation(0) },
+    );
+  }
+
   /** Верный ответ: фонарь вспыхнул */
   flare(): void {
     this.flash = 1;
