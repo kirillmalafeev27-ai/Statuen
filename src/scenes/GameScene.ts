@@ -313,6 +313,7 @@ export class GameScene extends Phaser.Scene {
     const vw = (w * dpr) / zoom;
     const vh = (h * dpr) / zoom;
     this.atmosphere.fit(x - vw / 2, y - vh / 2, vw, vh);
+    if (!menu && !f.k && !c) this.world?.hangPlaque(x + vw / 2);
     const half = { x: (box.w * dpr) / zoom / 2, y: (box.h * dpr) / zoom / 2 };
     this.words.bounds = {
       x0: at.x - half.x + 6,
@@ -608,7 +609,7 @@ export class GameScene extends Phaser.Scene {
         const width = Math.min(w, h * aspect, this.cellPx * 5.4);
         const height = width / aspect;
         // в широком зале дверь справа: в кадре нужнее зал, чем темнота за стеной
-        const aside = this.o.landscape && this.round?.state.status === 'won' ? 0.7 : 0.5;
+        const aside = this.o.landscape && this.round?.state.status === 'won' ? 0.65 : 0.5;
         const x = Math.min(w - width, Math.max(0, at.x + at.w / 2 - width * aside));
         const y = Math.min(h - height, Math.max(0, at.y + at.h * 0.6 - height * 0.56));
         this.renderer.snapshotArea(

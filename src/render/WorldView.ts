@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { keys } from '../art/manifest';
-import { doorSize, sideDoorAt } from '../art/recipes/hall';
+import { doorSize, PLAQUE, sideDoorAt } from '../art/recipes/hall';
 import { soft } from '../art/soft';
 import type { Art, HallArt } from '../art/Workshop';
 import { balance } from '../config/balance';
@@ -52,6 +52,8 @@ export class WorldView {
   private readonly door: Phaser.GameObjects.Image;
   private readonly dawn: Phaser.GameObjects.Image;
   private readonly plaque: Phaser.GameObjects.Image;
+  /** середина двери: над ней висит табличка */
+  private readonly plaqueX: number;
   private readonly plaqueGlow: Phaser.GameObjects.Image;
   readonly doorAt: Spot;
   exitOpen = false;
@@ -130,6 +132,7 @@ export class WorldView {
     const plaqueAt = o.landscape
       ? { x: step.x, y: step.y - (doorSize(hallArt.plan).h + 28) * K }
       : { x: step.x, y: step.y - (wall < 100 ? wall + 6 : wall - 19) * K };
+    this.plaqueX = plaqueAt.x;
     this.dawn = add(
       scene.add
         .image(this.doorAt.x, this.doorAt.y, soft.dawn)
@@ -275,6 +278,13 @@ export class WorldView {
       },
       { ease: ease.out, key: 'exit' },
     );
+  }
+
+  /** Боковая дверь на узком экране стоит у самого края: табличка отодвигается, чтобы её было видно всю */
+  hangPlaque(right: number): void {
+    const x = Math.min(this.plaqueX, right - (PLAQUE.w / 2 + 3) * K);
+    this.plaque.setX(x);
+    this.plaqueGlow.setX(x);
   }
 
   /** Дверь заперта: табличка качнулась на гвозде */

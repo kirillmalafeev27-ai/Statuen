@@ -2968,8 +2968,14 @@
   font-size: 14px;
 }
 .is-landscape:not(.is-compact) .stats {
-  gap: 7px 22px;
+  gap: 7px 18px;
   font-size: 15.5px;
+}
+.is-landscape:not(.is-compact) .stats__row {
+  gap: 5px;
+}
+.is-landscape:not(.is-compact) .stats dt {
+  white-space: nowrap;
 }
 .is-landscape:not(.is-compact) .results__line {
   font-size: 18px;

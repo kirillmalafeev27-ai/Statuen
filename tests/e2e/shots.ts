@@ -1,6 +1,9 @@
 /**
- * Снимки экранов для docs/screens и для глаз: `npx tsx tests/e2e/shots.ts <папка> <ширина>x<высота>[@dpr] <сцена…>`.
- * Нужен запущенный dev-сервер на порту 5199 (или PORT).
+ * Снимки экранов: `npx tsx tests/e2e/shots.ts <папка> <ширина>x<высота>[@dpr] <сцена…>`. Нужен запущенный
+ * dev-сервер на порту 5199 (или PORT). Картинки для README — в JPEG:
+ *
+ *   JPG=1 npx tsx tests/e2e/shots.ts docs/screens 1280x720@1.5 menu halls danger won
+ *   JPG=1 LEVEL=6 npx tsx tests/e2e/shots.ts docs/screens 390x844@2 halls play danger
  */
 import { chromium, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -8,13 +11,13 @@ import {
   aim,
   answer,
   fakeServer,
-  hurry,
   openGame,
   roundIsOn,
   showQuestion,
   type FakeServer,
   type OpenOptions,
 } from './helpers';
+import { bestStage, stage } from './stage';
 import { FORMATS, HARD, LISTENING } from './tasks';
 
 const [out = 'shots', size = '390x844', ...names] = process.argv.slice(2);
@@ -48,7 +51,11 @@ const open = async (o: OpenOptions = {}): Promise<{ page: Page; shot: (name: str
   return {
     page,
     shot: async (name) => {
-      await page.screenshot({ path: `${out}/${name}-${box}.png` });
+      await page.screenshot(
+        process.env.JPG
+          ? { path: `${out}/${name}-${box}.jpg`, type: 'jpeg', quality: 84 }
+          : { path: `${out}/${name}-${box}.png` },
+      );
       errors.splice(0).forEach((e) => console.log(`${name}: ${e}`));
     },
   };
@@ -156,28 +163,26 @@ const scenes: Record<string, () => Promise<void>> = {
     await aim(page);
     await page.waitForTimeout(700);
     await shot('play');
+  },
+  async pause() {
+    const { page, shot } = await open({ progress: rich, seed: 5 });
+    await play(page, 3);
+    await page.click('.intro');
+    await roundIsOn(page);
     await page.keyboard.press('p');
     await page.waitForTimeout(700);
     await shot('pause');
   },
+  /** Статуя вплотную, глаза красные, двое других в луче: `LEVEL` и `SEED` выбирают зал */
   async danger() {
-    const { page, shot } = await open({ progress: rich, seed: 11 });
-    await play(page, 6);
+    const level = Number(process.env.LEVEL ?? 5);
+    const seed = Number(process.env.SEED ?? 11);
+    const { page, shot } = await open({ progress: rich, seed });
+    await play(page, level);
     await page.click('.intro');
     await roundIsOn(page);
-    for (let i = 0; i < 5; i++) {
-      if (!(await aim(page))) break;
-      await answer(page, true);
-    }
-    await hurry(page, 0.4);
-    await page.waitForFunction(
-      () => window.__statuen.round!.state.statues.some((s) => s.danger === 'danger'),
-      null,
-      {
-        timeout: 30_000,
-      },
-    );
-    await page.waitForTimeout(250);
+    await stage(page, bestStage(level, seed, width / height >= 1.2));
+    await page.waitForTimeout(1100);
     await shot('danger');
   },
   async lesson() {
@@ -193,14 +198,17 @@ const scenes: Record<string, () => Promise<void>> = {
     await play(page, 1);
     await page.click('.intro');
     await roundIsOn(page);
+    // финал длится, пока его не снимут
+    await page.evaluate(() => Object.assign(window.__dev.balance.anim, { finaleMs: 6e4, photoWonMs: 6e4 }));
     for (let i = 0; i < 60; i++) {
       if (await page.evaluate(() => window.__statuen.round!.over)) break;
       await aim(page);
       await answer(page, true);
       await page.waitForTimeout(120);
     }
-    await page.waitForTimeout(800);
-    await shot('finale-won');
+    await page.waitForTimeout(1000);
+    await shot('morning');
+    await page.mouse.click(20, height - 20);
     await page.waitForSelector('.results', { timeout: 30_000 });
     await page.waitForTimeout(2600);
     await shot('won');
@@ -214,7 +222,7 @@ const scenes: Record<string, () => Promise<void>> = {
       await aim(page);
       await answer(page, true);
     }
-    await hurry(page, 0.5);
+    await page.evaluate(() => window.__statuen.round!.patch((s) => ({ ...s, unitSec: 0.5 })));
     await page.waitForFunction(() => window.__statuen.round!.over, null, { timeout: 60_000 });
     await page.waitForTimeout(1300);
     await shot('finale-lost');
