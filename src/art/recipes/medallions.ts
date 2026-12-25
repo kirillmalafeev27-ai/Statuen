@@ -202,8 +202,8 @@ export function drawMedallion(ctx: Ctx, p: Paint, hall: HallId): void {
     ctx.font = '900 38px Rubik, sans-serif';
     ctx.fillText('07', 0, 27);
     ctx.restore();
-    // перемычки трафарета
-    soft([box(-1.5, -30, 3, 24), box(-1.5, -6, 3, 40)].flat(), light, 0.9);
+    // перемычки трафарета: тонкие прорези поперёк букв
+    soft([box(-44, -17.6, 88, 1.8), box(-27, 12.6, 54, 2.4)].flat(), light, 0.9);
   }
 }
 

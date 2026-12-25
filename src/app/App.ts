@@ -34,6 +34,7 @@ import { lessonScreen } from '../ui/screens/lesson';
 import { hallsScreen, introScreen, menuScreen } from '../ui/screens/menu';
 import { errorScreen, pauseScreen } from '../ui/screens/pause';
 import { clock, resultsScreen } from '../ui/screens/results';
+import { boxOf, fitTo, pixels, resharpen, scaleOf } from '../ui/scale';
 import { ScreenHost, type Screen } from '../ui/screens/Screen';
 import { settingsScreen } from '../ui/screens/settings';
 import { topicsScreen } from '../ui/screens/topics';
@@ -140,6 +141,8 @@ export class App {
   private finaleEnd: (() => void) | null = null;
 
   constructor(
+    /** место на странице; `root` внутри него на большом экране крупнее */
+    private readonly slot: HTMLElement,
     readonly root: HTMLElement,
     private readonly loading: Loading,
     readonly options: StatuenOptions,
@@ -248,17 +251,18 @@ export class App {
 
   // ─────────────────────────── раскладка ───────────────────────────
 
-  private get box(): { w: number; h: number } {
-    return { w: this.root.clientWidth, h: this.root.clientHeight };
+  /** Размер раскладки: на просторном экране он меньше самого экрана, а всё нарисованное — крупнее */
+  private get box(): { w: number; h: number; k: number } {
+    return boxOf(this.slot);
   }
 
   /** Места панелей и зала при нынешних размерах */
   private plan(): ScreenLayout {
-    const { w, h } = this.box;
+    const { w, h, k } = this.box;
     const old = this.layout as ScreenLayout | undefined;
     // посреди раунда зал не переворачивается, даже если адресная строка телефона уехала
     const keep = this.round && old && !old.landscape ? { wide: old.wide } : {};
-    return layoutFor(w, h, readInsets(this.root), (wide, compact) => worldSize(orient(wide), compact), {
+    return layoutFor(w, h, readInsets(this.root, k), (wide, compact) => worldSize(orient(wide), compact), {
       task: this.tasks,
       ...keep,
     });
@@ -266,6 +270,7 @@ export class App {
 
   /** Посчитать места панелей и расставить DOM */
   private measure(): StageSize {
+    fitTo(this.slot, this.root);
     const { w, h } = this.box;
     const l = (this.layout = this.plan());
     this.root.classList.toggle('is-landscape', l.landscape);
@@ -292,7 +297,8 @@ export class App {
     const r = node.getBoundingClientRect();
     if (r.width === 0) return null;
     const o = this.root.getBoundingClientRect();
-    return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
+    const k = scaleOf(this.root);
+    return { x: (r.left - o.left) / k, y: (r.top - o.top) / k, w: r.width / k, h: r.height / k };
   }
   /** Середина прямоугольника: на неё сходится занавес */
   private focusOf(r: CssRect | null): Focus | null {
@@ -342,6 +348,7 @@ export class App {
         this.rebuild();
         stage.scene.frozen = this.wantsFrozen;
       } else if (turned) this.rebuild();
+      resharpen(this.root);
       this.panel.fit();
       this.sync();
       this.refreshScreen();
@@ -822,7 +829,7 @@ export class App {
   /** «HOPPLA!» — титр в углу панели */
   private get oopsWord(): HTMLElement {
     const size = this.layout.landscape && !this.layout.compact ? 40 : 30;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = pixels();
     const canvas = wordCanvas('hoppla', this.settings.now.words, size * dpr);
     canvas.style.width = `${canvas.width / dpr}px`;
     canvas.style.height = `${canvas.height / dpr}px`;
@@ -1199,7 +1206,7 @@ export class App {
             unlocked: outcome.unlocked === null ? null : levelById(outcome.unlocked).hall,
             next,
           },
-          { star: compact ? 42 : landscape ? 62 : 54, exhibit: compact ? 34 : 42 },
+          { star: compact ? 42 : landscape ? 76 : 54, exhibit: compact ? 34 : landscape ? 56 : 42 },
           {
             star: (i, node) => {
               this.sound.play('star', { rate: bellRate(i) });
@@ -1254,7 +1261,7 @@ export class App {
       this.cleanup.push(() => target.removeEventListener(type, f as EventListener, o));
     };
     const resize = new ResizeObserver(() => this.onResize());
-    resize.observe(this.root);
+    resize.observe(this.slot);
     this.cleanup.push(() => resize.disconnect());
 
     on(window, 'keydown', (e: KeyboardEvent) => this.onKey(e));

@@ -12,6 +12,7 @@ import {
   type Poly,
   type Rng,
 } from '../shared/retroKit';
+import { pixels, sharp } from './scale';
 
 /**
  * Бумага афиш: у каждой панели, карточки и кнопки чуть неровные края, мазки сухой кисти, сбитый контур и
@@ -161,6 +162,8 @@ const looks = {
     brushA: 0.45,
     ink: null,
   }),
+  /** тёмная подклейка: текст читается и на полу, и поверх луча */
+  stripDark: look(U.panelDeep, { shape: 'strip', brush: U.panelLine, brushA: 0.3, ink: null, rough: 2 }),
   stripCream: look(U.prompt, { shape: 'strip', brush: U.promptDeep, brushA: 0.5, ink: null }),
   ticket: look(U.card, { brush: U.promptDeep, brushA: 0.26, w: 2.2, plate: { color: U.header, x: 4, y: 5 } }),
   /** ярлык темы */
@@ -259,7 +262,7 @@ function paint(
   seed: number,
   tail: number | null,
 ): void {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = pixels();
   canvas.width = Math.ceil((w + BLEED * 2) * dpr);
   canvas.height = Math.ceil((h + BLEED * 2) * dpr);
   const ctx = canvas.getContext('2d');
@@ -366,6 +369,7 @@ export function dress(node: HTMLElement, kind: Paper): void {
   node.classList.add('has-paper');
   node.prepend(canvas);
   dressed.set(node, { canvas, kind, seed: serial++ * 7919, w: 0, h: 0 });
+  sharp(canvas, () => redraw(node));
   sizes?.observe(node);
 }
 

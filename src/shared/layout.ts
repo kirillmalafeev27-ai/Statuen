@@ -130,14 +130,14 @@ export function layoutFor(
   };
 }
 
-/** Отступы выреза и полосы жестов */
-export function readInsets(root: HTMLElement): Insets {
+/** Отступы выреза и полосы жестов в пикселях раскладки; `scale` — во сколько раз она растянута */
+export function readInsets(root: HTMLElement, scale = 1): Insets {
   const probe = document.createElement('div');
   probe.style.cssText =
     'position:absolute;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
   root.append(probe);
   const s = getComputedStyle(probe);
-  const px = (v: string): number => parseFloat(v) || 0;
+  const px = (v: string): number => (parseFloat(v) || 0) / scale;
   const out = {
     top: px(s.paddingTop),
     right: px(s.paddingRight),

@@ -20,7 +20,14 @@ import {
   EYE_STATES,
 } from '../src/art/recipes/things';
 import { levels, type HallId } from '../src/config/levels';
-import { drawDoorOpen, drawHall, drawPlaque, hallBounds, type HallPlan } from '../src/art/recipes/hall';
+import {
+  doorSize,
+  drawDoorOpen,
+  drawHall,
+  drawPlaque,
+  hallBounds,
+  type HallPlan,
+} from '../src/art/recipes/hall';
 import { Figure } from '../src/art/recipes/figure';
 import { drawStatue, POSES } from '../src/art/recipes/statues';
 import {
@@ -263,8 +270,9 @@ function hall(): void {
       drawHall(ctx, p, plan);
       if (!land) {
         ctx.translate(plan.door.at * 100 + 50, 0);
-        if (p.ink) drawDoorOpen(ctx, plan.wall);
-        ctx.translate(0, -plan.wall + 18);
+        const size = doorSize(plan);
+        if (p.ink) drawDoorOpen(ctx, size);
+        ctx.translate(0, -size.h - 28);
         drawPlaque(ctx, p.ink !== null);
       }
       ctx.restore();

@@ -20,7 +20,7 @@ import { BeamView } from '../render/BeamView';
 import { HeroView } from '../render/HeroView';
 import { HintsView } from '../render/HintsView';
 import { Juice } from '../render/juice';
-import { byBase } from '../render/layers';
+import { depth } from '../render/layers';
 import { orient, type Orientation } from '../render/orientation';
 import { Particles } from '../render/Particles';
 import { ART, FEET, K, UNIT, wx, wy, type Spot } from '../render/space';
@@ -561,7 +561,8 @@ export class GameScene extends Phaser.Scene {
     anim.run(balance.anim.petrifyMs, wave, { ease: ease.linear });
     anim.run(520, (u) => (this.beam.spot!.r = UNIT * (0.2 + 1.55 * u)), { delay: 60 });
     this.statues.forEach((s) => s.innocent(false));
-    const plate = this.art.image(this, keys.plate, f.x, f.y + 26 * K).setDepth(byBase(f.y, 0.4));
+    // табличка всегда поверх колонн: шутка должна читаться и на снимке
+    const plate = this.art.image(this, keys.plate, f.x, f.y + 26 * K).setDepth(depth.words - 1);
     const k = plate.scale;
     plate.setScale(0.001);
     anim.run(360, (u) => plate.setScale(k * u, k * u), {

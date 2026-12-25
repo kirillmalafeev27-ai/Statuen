@@ -259,6 +259,10 @@ export const balance = {
   /** Раскладка панелей, CSS px (план 11.1) */
   layout: {
     landscapeRatio: 1.2,
+    /** экран просторнее этого — весь интерфейс крупнее во столько же раз */
+    roomyLandscape: [1280, 720],
+    roomyPortrait: [768, 1024],
+    maxScale: 2.5,
     gapMin: 10,
     gapMax: 14,
     hud: 44,

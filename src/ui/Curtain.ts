@@ -3,6 +3,7 @@ import { palette } from '../config/palette';
 import { drawEyes, type EyeState } from '../art/recipes/things';
 import { el } from './dom';
 import { picture } from './picture';
+import { pixels } from './scale';
 
 /** Точка на экране, CSS px */
 export interface Focus {
@@ -52,7 +53,7 @@ export class Curtain {
   /** `open`: 0 — темно, 1 — всё видно */
   private draw(open: number, at: Focus): void {
     const { w, h } = this.size;
-    const k = Math.min(1.5, window.devicePixelRatio || 1);
+    const k = pixels(1.5);
     const { canvas } = this;
     if (canvas.width !== Math.round(w * k) || canvas.height !== Math.round(h * k)) {
       canvas.width = Math.round(w * k);

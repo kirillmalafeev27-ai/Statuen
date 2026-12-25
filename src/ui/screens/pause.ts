@@ -2,6 +2,7 @@ import { ru } from '../../i18n/ru';
 import { cutButton, el, icon } from '../dom';
 import { eyesInTheDark, guard } from '../figures';
 import { LivingTitle } from '../letters';
+import { scaleOf } from '../scale';
 import type { Screen } from './Screen';
 
 /** Пауза: слово сидит в темноте и смотрит на тебя; проведи пальцем или мышью — посветишь на буквы */
@@ -33,7 +34,9 @@ export function pauseScreen(
   );
   const shine = (e: PointerEvent): void => {
     const o = root.getBoundingClientRect();
-    title.light((x, y) => Math.hypot(x - e.clientX + o.left, y - e.clientY + o.top) < size * 1.5);
+    const k = scaleOf(root);
+    const [px, py] = [(e.clientX - o.left) / k, (e.clientY - o.top) / k];
+    title.light((x, y) => Math.hypot(x - px, y - py) < size * 1.5);
   };
   root.addEventListener('pointermove', shine);
   root.addEventListener('pointerdown', shine);

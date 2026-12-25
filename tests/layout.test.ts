@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { balance } from '../src/config/balance';
 import { layoutFor, type Rect, type SpanOf } from '../src/shared/layout';
+import { scaleFor } from '../src/ui/scale';
 
 const { cols, rows } = balance.hall;
 const v = balance.view;
@@ -74,8 +75,9 @@ describe('раскладка под длинные задания', () => {
   const sizes = [
     ['360×640', 360, 640, 26, 270],
     ['390×664', 390, 664, 28, 280],
-    ['360×800', 360, 800, 32.5, 340],
-    ['390×844', 390, 844, 35, 355],
+    // зал лежит, и клетку чуть теснит ниша с дверью
+    ['360×800', 360, 800, 31.8, 340],
+    ['390×844', 390, 844, 34.5, 355],
     ['768×1024', 768, 1024, 42, 400],
     ['844×390', 844, 390, 32, 330],
     ['1280×800', 1280, 800, 60, 480],
@@ -107,5 +109,25 @@ describe('раскладка под длинные задания', () => {
   it('посреди раунда зал не переворачивается, даже если высота чуть изменилась', () => {
     for (const wide of [true, false])
       expect(layoutFor(390, 720, none, span, { task: true, wide }).wide).toBe(wide);
+  });
+});
+
+describe('просторный экран: весь интерфейс крупнее', () => {
+  it.each([
+    [390, 844, 1],
+    [844, 390, 1],
+    [768, 1024, 1],
+    [1280, 720, 1],
+    [1024, 1366, 4 / 3],
+    [1920, 1080, 1.5],
+    [2560, 1440, 2],
+    // окно низкое и широкое: увеличивать нечем
+    [1920, 640, 1],
+  ])('%i×%i — в %f раза', (w, h, k) => {
+    expect(scaleFor(w, h)).toBeCloseTo(k, 3);
+  });
+  it('на 1920×1080 раскладка та же, что на 1280×720', () => {
+    const k = scaleFor(1920, 1080);
+    expect(layoutFor(1920 / k, 1080 / k, none, span)).toEqual(layoutFor(1280, 720, none, span));
   });
 });

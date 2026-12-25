@@ -179,7 +179,11 @@ export class Juice {
           s.anim.after(260, () => {
             s.particles.stars(d.x, d.y, palette.exit, 14, 1.3);
             s.sound.play('unlock', { pan: s.pan(d.x) });
-            this.say('offen', { x: d.x, y: d.y + UNIT * 1.6 }, { size: 0.95 });
+            // в лежачем зале дверь сбоку: слово встаёт перед ней, над полосой света
+            const at = s.o.landscape
+              ? { x: d.x - UNIT * 1.7, y: d.y + UNIT * 0.3 }
+              : { x: d.x, y: d.y + UNIT * 1.6 };
+            this.say('offen', at, { size: 0.95 });
           });
           break;
         }

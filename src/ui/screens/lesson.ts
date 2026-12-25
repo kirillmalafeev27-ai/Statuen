@@ -2,6 +2,7 @@ import { ru } from '../../i18n/ru';
 import { cutButton, el } from '../dom';
 import { guard } from '../figures';
 import { redraw } from '../paper';
+import { scaleOf } from '../scale';
 import type { Screen } from './Screen';
 
 interface Place {
@@ -62,8 +63,8 @@ export function lessonScreen(
       // хвостик пузыря — на высоте рта рассказчика
       const b = bubble.getBoundingClientRect();
       const w = who.getBoundingClientRect();
-      const mouth = w.top + w.height * 0.46 - b.top;
-      bubble.dataset.tail = String(Math.round(Math.min(b.height - 24, Math.max(24, mouth))));
+      const mouth = (w.top + w.height * 0.46 - b.top) / scaleOf(bubble);
+      bubble.dataset.tail = String(Math.round(Math.min(bubble.offsetHeight - 24, Math.max(24, mouth))));
       redraw(bubble);
     },
   };

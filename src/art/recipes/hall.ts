@@ -467,7 +467,8 @@ function drawBackWall(ctx: Ctx, p: Paint, o: HallPlan, rng: Rng): WindowPlace[] 
       ctx.save();
       ctx.translate(s ? w : 0, 0);
       if (s) ctx.scale(-1, 1);
-      drawDrape(ctx, p, o.wall, s ? right : o.side);
+      if (o.hall === 'depot') drawCrates(ctx, p, s ? right : o.side);
+      else drawDrape(ctx, p, o.wall, s ? right : o.side);
       ctx.restore();
     }
   if (lit) {
@@ -475,6 +476,55 @@ function drawBackWall(ctx: Ctx, p: Paint, o: HallPlan, rng: Rng): WindowPlace[] 
     ink(ctx, `M${x0} ${top + crown} L${x0 + full} ${top + crown}`, p.ink, { w: 1.7, off: [0, 0], taper: 1 });
   }
   return windows;
+}
+
+/** Угол запасников: занавеса тут нет, зато громоздятся ящики со стрелками «верх» и бокалами «стекло» */
+function drawCrates(ctx: Ctx, p: Paint, side: number): void {
+  const crate = (x: number, y: number, w: number, h: number, mark: 'up' | 'glass' | null): void => {
+    const b = box(x, y - h, w, h);
+    const body = flatShape(ctx, b, {
+      fill: p.wood,
+      side: p.woodSide,
+      shade: 6,
+      light: p.gold,
+      ink: p.ink,
+      w: 2.4,
+      amp: 0.7,
+    });
+    inside(ctx, body, () => {
+      for (let k = 1; k < 4; k++) fill(ctx, box(x, y - h + (h * k) / 4, w, 1.6), p.woodSide);
+      for (const at of [x, x + w - 7]) fill(ctx, box(at, y - h, 7, h), p.frameSide);
+    });
+    if (p.ink)
+      for (const at of [x + 7, x + w - 7]) ink(ctx, `M${at} ${y - h} L${at} ${y}`, p.ink, { w: 1.5 });
+    if (!mark) return;
+    const [cx, cy, r] = [x + w / 2, y - h / 2, Math.min(w, h) * 0.3];
+    fill(ctx, box(cx - r - 3, cy - r - 2, r * 2 + 6, r * 2 + 4), p.art[4]);
+    const sign = p.ink ? p.art[0] : p.woodSide;
+    if (mark === 'up')
+      for (const d of [-0.5, 0.5]) {
+        const ax = cx + d * r * 1.1;
+        fill(
+          ctx,
+          polygon([ax - r * 0.42, cy - r * 0.1], [ax, cy - r * 0.8], [ax + r * 0.42, cy - r * 0.1]),
+          sign,
+        );
+        fill(ctx, box(ax - r * 0.13, cy - r * 0.15, r * 0.26, r * 0.85), sign);
+      }
+    else {
+      const bowl = `M${cx - r * 0.55} ${cy - r * 0.8} L${cx + r * 0.55} ${cy - r * 0.8} Q${cx + r * 0.5} ${cy + r * 0.1} ${cx} ${cy + r * 0.14} Q${cx - r * 0.5} ${cy + r * 0.1} ${cx - r * 0.55} ${cy - r * 0.8} Z`;
+      fill(ctx, bowl, sign);
+      fill(ctx, box(cx - r * 0.09, cy, r * 0.18, r * 0.7), sign);
+      fill(ctx, box(cx - r * 0.42, cy + r * 0.62, r * 0.84, r * 0.18), sign);
+    }
+  };
+  const x0 = -side - 4;
+  const n = Math.max(1, Math.round((side + 34) / 62));
+  const w = (side + 34) / n;
+  for (let i = 0; i < n; i++) crate(x0 + i * w, -2, w - 2, 52 - i * 5, i % 2 ? 'glass' : 'up');
+  for (let i = 0; i < n; i++)
+    crate(x0 + i * w + 5, -54 + i * 5, w * 0.72, 38, i % 2 ? null : n > 1 ? 'up' : 'glass');
+  crate(x0 + 4, -92, Math.min(40, w * 0.62), 27, null);
 }
 
 /** Штора в углу зала, подхваченная шнуром */
@@ -558,7 +608,6 @@ function drawCut(ctx: Ctx, p: Paint, o: HallPlan): void {
  * кусок стены лицом к зрителю, а в нём арка с дверью.
  */
 function drawSideDoorWall(ctx: Ctx, p: Paint, o: HallPlan, w: number, right: number, h: number): void {
-  const lit = p.ink !== null;
   const door = doorSize(o);
   const { x, y: base } = sideDoorAt(o);
   const top = base - door.h - 34;
@@ -567,11 +616,7 @@ function drawSideDoorWall(ctx: Ctx, p: Paint, o: HallPlan, w: number, right: num
     [base, h + o.front],
   ] as const) {
     if (y1 - y0 < 2) continue;
-    fill(ctx, box(w + 4, y0, right - 4, y1 - y0), p.cut);
-    ctx.save();
-    ctx.globalAlpha = lit ? 0.5 : 0.75;
-    for (let y = y0 + 10; y < y1; y += 44) fill(ctx, box(w + 12, y, right - 20, 1.8), p.corniceSide);
-    ctx.restore();
+    drawFoldedWall(ctx, p, w + 4, right - 4, y0, y1);
     fill(ctx, box(w, y0, 8, Math.min(y1, h) - y0), p.corniceSide);
     ink(ctx, `M${w + 4} ${y0} L${w + 4} ${Math.min(y1, h)}`, p.cutEdge, { w: 3, off: [0, 0], taper: 1 });
   }
@@ -604,6 +649,51 @@ function drawSideDoorWall(ctx: Ctx, p: Paint, o: HallPlan, w: number, right: num
     ink: p.ink,
     w: 2.2,
   });
+}
+
+/**
+ * Боковая стена, отогнутая наружу, как у бумажного театра: от пола к краю идут плинтус, панели, рейка,
+ * обои и карниз. Картины видны почти с ребра.
+ */
+function drawFoldedWall(ctx: Ctx, p: Paint, x: number, depth: number, y0: number, y1: number): void {
+  const lit = p.ink !== null;
+  const high = y1 - y0;
+  const [skirt, dado, rail, crown] = [7, 21, 4, 11];
+  const paper = x + skirt + dado + rail;
+  const eave = x + depth - crown;
+  const all = box(x, y0, depth, high);
+  fill(ctx, all, p.wall);
+  inside(ctx, all, () => {
+    for (let y = y0 - 7; y < y1; y += 28) fill(ctx, box(paper, y, eave - paper, 14), p.wallStripe);
+    fill(ctx, box(x, y0, skirt, high), p.skirting);
+    fill(ctx, box(x + skirt, y0, dado, high), p.panel);
+    for (let y = y0 + 5; y < y1; y += 50)
+      ink(ctx, box(x + skirt + 5, y, dado - 10, 40), p.panelLine, { w: 1.6, off: [0, 0] });
+    fill(ctx, box(x + skirt + dado, y0, rail, high), p.cornice);
+    fill(ctx, box(x + skirt + dado, y0, 1.6, high), p.corniceSide);
+    // картины: рама, полоска холста, блик
+    const room = eave - paper;
+    if (high > 130)
+      for (let i = 0, y = y0 + 46; y + 66 < y1; y += 132, i++) {
+        const frame = box(paper + room * 0.2, y, room * 0.62, 62);
+        flatShape(ctx, frame, { fill: p.frame, side: p.frameSide, shade: 3, ink: p.ink, w: 1.8, amp: 0.5 });
+        fill(ctx, box(paper + room * 0.34, y + 7, room * 0.34, 48), p.art[i % 4]!);
+        fill(ctx, ellipse(paper + room * 0.5, y + 22 + (i % 2) * 14, 5, 9), p.art[(i + 3) % 5]!);
+      }
+    fill(ctx, box(eave, y0, crown, high), p.cornice);
+    fill(ctx, box(eave, y0, 3, high), p.corniceSide);
+    for (let y = y0 + 4; y < y1; y += 17) fill(ctx, box(eave + 4, y, 5, 9), p.corniceSide);
+    // стена стоит боком к окнам: она темнее задней, а у пола и под карнизом лежит тень
+    const g = ctx.createLinearGradient(x, 0, x + depth, 0);
+    const deep = p.cut;
+    g.addColorStop(0, `${deep}aa`);
+    g.addColorStop(0.42, `${deep}${lit ? '3c' : '55'}`);
+    g.addColorStop(0.8, `${deep}${lit ? '46' : '60'}`);
+    g.addColorStop(1, `${deep}99`);
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y0, depth, high);
+  });
+  ink(ctx, `M${x + depth - 1} ${y0} L${x + depth - 1} ${y1}`, p.cutEdge, { w: 2.4, off: [0, 0], taper: 1 });
 }
 
 // ─────────────────────────── дверь выхода ───────────────────────────

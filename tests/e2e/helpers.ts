@@ -195,8 +195,11 @@ export async function pointOf(
   return page.evaluate(
     ([c, dx, dy]) => {
       const r = window.__statuen.stage!.scene.cellRect(c);
-      const o = window.__statuen.root.getBoundingClientRect();
-      return { x: o.x + r.x + r.w * (0.5 + dx), y: o.y + r.y + r.h * (0.5 + dy) };
+      const { root } = window.__statuen;
+      const o = root.getBoundingClientRect();
+      // на просторном экране раскладка растянута
+      const k = o.width / root.offsetWidth;
+      return { x: o.x + (r.x + r.w * (0.5 + dx)) * k, y: o.y + (r.y + r.h * (0.5 + dy)) * k };
     },
     [cell, shift.x, shift.y] as const,
   );

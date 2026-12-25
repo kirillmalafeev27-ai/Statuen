@@ -7,6 +7,7 @@ import type { Hall } from '../core/hall';
 import type { SfxLang } from '../i18n/sfx.de';
 import { orient } from '../render/orientation';
 import { cellSizeFor, GameScene, planOf, type CssRect, type Viewport } from '../scenes/GameScene';
+import { pixels } from '../ui/scale';
 
 export interface StageSize {
   w: number;
@@ -99,7 +100,7 @@ export class Stage {
 
   private static dprOf(low: boolean): number {
     const { quality } = balance;
-    return Math.min(window.devicePixelRatio || 1, low ? quality.lowDpr : quality.maxDpr);
+    return pixels(low ? quality.lowDpr : quality.maxDpr);
   }
 
   onLost(f: () => void): void {

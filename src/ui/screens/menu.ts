@@ -37,7 +37,7 @@ export function menuScreen(
       { class: 'menu__top' },
       title.root,
       el('p', { class: 'menu__subtitle', paper: 'stripRed', text: ru.subtitle, attrs: { lang: 'de' } }),
-      el('p', { class: 'menu__ru', text: ru.subtitleRu }),
+      el('p', { class: 'menu__ru', paper: 'stripDark', text: ru.subtitleRu }),
     ),
     el(
       'div',

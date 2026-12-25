@@ -14,6 +14,7 @@ import {
   type Rng,
 } from '../shared/retroKit';
 import { el } from './dom';
+import { pixels } from './scale';
 
 /** Где у буквы глаза: доля ширины, высота над строкой и расстояние между ними — в кеглях */
 const EYES: Record<string, readonly [x: number, y: number, gap: number]> = {
@@ -40,7 +41,7 @@ interface Glyph {
  * взглядом в сторону.
  */
 function carve(g: Glyph, size: number, lit: boolean): HTMLCanvasElement {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = pixels();
   const canvas = document.createElement('canvas');
   const [W, H] = boxOf(g, size);
   canvas.width = Math.ceil(W * dpr);
@@ -166,6 +167,7 @@ export class LivingTitle {
   readonly root: HTMLElement;
   private readonly letters: { node: HTMLElement; lit: boolean; at: { x: number; y: number } }[] = [];
   private size = 0;
+  private dpr = 0;
 
   constructor(
     private readonly text: string,
@@ -176,8 +178,10 @@ export class LivingTitle {
 
   /** `size` — кегль, CSS px */
   layout(size: number): this {
-    if (size === this.size) return this;
+    const dpr = pixels();
+    if (size === this.size && Math.abs(dpr / this.dpr - 1) < 0.04) return this;
     this.size = size;
+    this.dpr = dpr;
     const probe = document.createElement('canvas').getContext('2d')!;
     probe.font = `900 ${size}px Rubik, sans-serif`;
     const r = mulberry32(seedOf(this.text));

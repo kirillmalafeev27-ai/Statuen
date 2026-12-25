@@ -4,6 +4,7 @@ import type { App, StatuenOptions } from './app/App';
 import { ru } from './i18n/ru';
 import { el } from './ui/dom';
 import { Loading } from './ui/Loading';
+import { fitTo } from './ui/scale';
 import { applyTheme } from './ui/theme';
 
 export type { FinishReport, StatuenOptions } from './app/App';
@@ -18,7 +19,10 @@ export function mountStatues(container: HTMLElement, options: StatuenOptions): {
   const root = el('div', { class: 'statuen', attrs: { lang: 'ru' } }, loading.root);
   applyTheme(root);
   if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
-  container.append(root);
+  // рамка — место на странице; сама игра внутри неё на большом экране крупнее
+  const slot = el('div', { class: 'statuen-slot' }, root);
+  container.append(slot);
+  fitTo(slot, root);
 
   let app: App | null = null;
   let offDebug: (() => void) | undefined;
@@ -26,7 +30,7 @@ export function mountStatues(container: HTMLElement, options: StatuenOptions): {
   const start = async (): Promise<void> => {
     const { App: Game } = await import('./app/App');
     if (dead) return;
-    app = new Game(root, loading, options);
+    app = new Game(slot, root, loading, options);
     if (import.meta.env.DEV) offDebug = (await import('./app/debug')).attachDebug(app);
     // убрать игру могли, пока подгружались её части
     if (dead) return offDebug?.();
@@ -43,7 +47,7 @@ export function mountStatues(container: HTMLElement, options: StatuenOptions): {
       dead = true;
       offDebug?.();
       app?.destroy();
-      root.remove();
+      slot.remove();
     },
   };
 }

@@ -1,4 +1,5 @@
 import type { Box } from '../art/manifest';
+import { pixels, sharp } from './scale';
 
 /** Рисунок по рецепту музея на странице: `scale` — CSS-пикселей в единице рецепта */
 export function picture(
@@ -8,16 +9,20 @@ export function picture(
   className = '',
 ): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.ceil(w * scale * dpr);
-  canvas.height = Math.ceil(h * scale * dpr);
   canvas.style.width = `${w * scale}px`;
   canvas.style.height = `${h * scale}px`;
   canvas.className = className;
   canvas.setAttribute('aria-hidden', 'true');
-  const ctx = canvas.getContext('2d')!;
-  ctx.scale(scale * dpr, scale * dpr);
-  ctx.translate(-x, -y);
-  draw(ctx);
+  const paint = (): void => {
+    const dpr = pixels();
+    canvas.width = Math.ceil(w * scale * dpr);
+    canvas.height = Math.ceil(h * scale * dpr);
+    const ctx = canvas.getContext('2d')!;
+    ctx.scale(scale * dpr, scale * dpr);
+    ctx.translate(-x, -y);
+    draw(ctx);
+  };
+  paint();
+  sharp(canvas, paint);
   return canvas;
 }

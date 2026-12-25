@@ -2,12 +2,23 @@
  * Тема «афиша»: цветная бумага, вырезанная ножницами, сбитые плашки, рваные полосы кистью. Саму бумагу
  * рисует paper.ts, здесь — места, шрифты и движение. Цвета приходят из палитры переменными (theme.ts).
  */
+/* место на странице; .statuen внутри на большом экране растянут целиком */
+.statuen-slot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  overflow: clip;
+}
 .statuen {
   container-type: size;
   --gap: 10px;
   --spring: cubic-bezier(0.25, 1.5, 0.45, 1);
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
   overflow: hidden;
   /* не листается даже следом за фокусом: зал и панели всегда стоят на месте */
   overflow: clip;
@@ -1036,11 +1047,13 @@
   animation: pop 0.5s 0.3s var(--spring) both;
 }
 .menu__ru {
-  margin-top: 8px;
+  margin-top: 3px;
+  padding: 2px 20px 3px;
   color: var(--text);
-  font-size: 16.5px;
+  font-size: 15.5px;
   font-weight: 700;
-  text-shadow: 0 1px 5px var(--pageDeep);
+  line-height: 1.3;
+  rotate: 1deg;
   animation: screen-in 0.5s 0.5s ease both;
 }
 .menu__buttons {
@@ -1978,9 +1991,6 @@
   padding-bottom: 2px;
   border-bottom: 2px dotted color-mix(in srgb, var(--cardShadow) 60%, transparent);
 }
-.stats__row--wide {
-  grid-column: 1 / -1;
-}
 .stats dt {
   color: var(--inkSoft);
 }
@@ -2873,6 +2883,46 @@
 }
 .is-landscape .results__buttons {
   gap: 22px;
+}
+/* просторный экран: снимок и таблица во всю ширину, цифры крупнее */
+.is-landscape:not(.is-compact) .result--photo {
+  flex-basis: min(37cqw, 62cqh);
+}
+.is-landscape:not(.is-compact) .photo__caption {
+  font-size: 21px;
+}
+.is-landscape:not(.is-compact) .photo__who span,
+.is-landscape:not(.is-compact) .photo__cause {
+  font-size: 17px;
+}
+.is-landscape:not(.is-compact) .result--seen {
+  flex-basis: min(21cqw, 36cqh);
+}
+.is-landscape:not(.is-compact) .result__name {
+  font-size: 17px;
+}
+.is-landscape:not(.is-compact) .seen {
+  gap: 9px;
+}
+.is-landscape:not(.is-compact) .seen__name b {
+  font-size: 17px;
+}
+.is-landscape:not(.is-compact) .seen__name {
+  font-size: 14.5px;
+}
+.is-landscape:not(.is-compact) .result--stats {
+  flex-basis: min(32cqw, 56cqh);
+  padding: 21px 24px 23px;
+}
+.is-landscape:not(.is-compact) .goal {
+  font-size: 14px;
+}
+.is-landscape:not(.is-compact) .stats {
+  gap: 7px 22px;
+  font-size: 15.5px;
+}
+.is-landscape:not(.is-compact) .results__line {
+  font-size: 18px;
 }
 .is-landscape .brew__board {
   gap: 16px;
