@@ -118,6 +118,12 @@ export class AiQuestionProvider implements TopicQuestions {
     this.wake();
   }
 
+  /** Долги по ошибкам сгорают, а готовые задания остаются: они пригодятся */
+  newRound(): void {
+    this.retries = [];
+    this.o.fallback.newRound?.();
+  }
+
   async next(): Promise<Question> {
     this.shown++;
     const ready = this.pick();

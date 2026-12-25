@@ -388,5 +388,13 @@ for (const [w, h] of SIZES)
     await expect.poll(() => misfits(page, '.question')).toEqual([]);
     await page.waitForTimeout(400);
     await page.screenshot({ path: `tests/e2e/.shots/task-${w}x${h}.png` });
+    // ответ встал в пропуск, а реплики остались каждая на своей строке. Клетка не выбрана — вопрос не уйдёт
+    const lines = page.locator('.question__prompt.is-lines .question__line');
+    await expect(lines).toHaveCount(2);
+    await answer(page, true);
+    await expect(page.locator('.question__prompt .gap--filled')).toHaveText('musst');
+    await expect(lines).toHaveCount(2);
+    expect(await spills(page, 11)).toEqual([]);
+    await page.screenshot({ path: `tests/e2e/.shots/task-done-${w}x${h}.png` });
     expect(errors).toEqual([]);
   });

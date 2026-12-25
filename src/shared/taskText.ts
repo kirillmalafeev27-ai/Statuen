@@ -38,22 +38,30 @@ export function isLongOptions(options: readonly string[]): boolean {
   });
 }
 
+/** Кусок строки; `filled` — вставленный ответ */
+export interface Piece {
+  text: string;
+  filled: boolean;
+}
+
 /**
- * Верный ответ на своём месте в предложении: «Er ___ nach Hause.» + «geht» → куски текста, где вставка
+ * Верный ответ на своём месте в предложении: «Er ___ nach Hause.» + «geht» → строки задания, где вставка
  * помечена. У задания с двумя пропусками ответ делится тире: «ist – gefahren». null — вставлять некуда.
  */
-export function fillGaps(text: string, answer: string): { text: string; filled: boolean }[] | null {
-  const parts = text.split(/_{2,}/);
-  const gaps = parts.length - 1;
+export function fillGaps(text: string, answer: string): Piece[][] | null {
+  const lines = promptLines(text).map((line) => line.split(/_{2,}/));
+  const gaps = lines.reduce((n, parts) => n + parts.length - 1, 0);
   if (gaps < 1) return null;
   const words = gaps === 1 ? [answer.trim()] : answer.split(/\s+[–—-]\s+/).map((s) => s.trim());
   if (words.length !== gaps || words.some((w) => !w)) return null;
-  return parts
-    .flatMap((part, i) => [
-      { text: part, filled: false },
-      ...(i < gaps ? [{ text: words[i]!, filled: true }] : []),
-    ])
-    .filter((p) => p.text !== '');
+  return lines.map((parts) =>
+    parts
+      .flatMap((part, i) => [
+        ...(i > 0 ? [{ text: words.shift()!, filled: true }] : []),
+        { text: part, filled: false },
+      ])
+      .filter((p) => p.text !== ''),
+  );
 }
 
 /**

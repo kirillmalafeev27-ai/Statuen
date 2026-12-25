@@ -782,5 +782,101 @@
     "options": ["Augen", "Auge", "Auges", "Äuge"],
     "optionsLang": "de",
     "correctIndex": 0
+  },
+  {
+    "id": "kas-001",
+    "prompt": "___ Wächter schläft im Sessel.",
+    "promptLang": "de",
+    "options": ["Der", "Den", "Dem", "Des"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "kas-002",
+    "prompt": "Im Saal wartet ___ Freund.",
+    "promptLang": "de",
+    "options": ["mein", "meinen", "meinem", "meines"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "kas-003",
+    "prompt": "Ich sehe ___ Dieb.",
+    "promptLang": "de",
+    "options": ["den", "dem", "der", "des"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "kas-004",
+    "prompt": "Wir suchen ___ Schlüssel.",
+    "promptLang": "de",
+    "options": ["einen", "ein", "einem", "eines"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "kas-005",
+    "prompt": "Ich rufe ___ Wächter an.",
+    "promptLang": "de",
+    "options": ["den", "dem", "der", "des"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "kas-006",
+    "prompt": "Ich helfe ___ Besucher.",
+    "promptLang": "de",
+    "options": ["dem", "den", "der", "des"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "kas-007",
+    "prompt": "Die Statue gehört ___ Stadt.",
+    "promptLang": "de",
+    "options": ["der", "die", "dem", "den"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "kas-008",
+    "prompt": "Ich zeige ___ Kind die Statue.",
+    "promptLang": "de",
+    "options": ["dem", "das", "des", "den"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "kas-009",
+    "prompt": "Das ist die Lampe ___ Wächters.",
+    "promptLang": "de",
+    "options": ["des", "dem", "den", "der"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "kas-010",
+    "prompt": "Das ist der Schatten ___ Statue.",
+    "promptLang": "de",
+    "options": ["der", "die", "dem", "den"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "kas-011",
+    "prompt": "Ich stelle die Vase auf ___ Tisch.",
+    "promptLang": "de",
+    "options": ["den", "dem", "der", "des"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "kas-012",
+    "prompt": "Die Vase steht auf ___ Tisch.",
+    "promptLang": "de",
+    "options": ["dem", "den", "der", "des"],
+    "optionsLang": "de",
+    "correctIndex": 0
   }
 ]

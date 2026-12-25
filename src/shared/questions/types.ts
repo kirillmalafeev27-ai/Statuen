@@ -33,4 +33,6 @@ export const kindOf = (q: Question): QuestionKind => (q.instruction ? 'task' : '
 export interface QuestionProvider {
   next(): Promise<Question>;
   report(r: { id: string; correct: boolean; timeMs: number }): void;
+  /** Начинается новый раунд: ошибка возвращается только в том раунде, где её сделали (план 12.3) */
+  newRound?(): void;
 }

@@ -132,6 +132,51 @@ describe('выбор вопросов', () => {
     expect(quiz.open()).toBe('task');
   });
 
+  it('ошибка возвращается в своём раунде, а не в следующем', async () => {
+    const quiz = quizOf(source().api);
+    quiz.choose(B1);
+    const round = async (answers: boolean[]): Promise<string[]> => {
+      quiz.prepare();
+      await quiz.feed.prime();
+      quiz.open();
+      const ids: string[] = [];
+      for (const correct of answers) {
+        const q = await quiz.feed.take();
+        ids.push(q.id);
+        quiz.answered(q, { correct, timeMs: 1000 });
+      }
+      return ids;
+    };
+    const right = (n: number): boolean[] => Array.from({ length: n }, () => true);
+    const long = await round([false, ...right(9)]);
+    expect(long.filter((id) => id === long[0])).toHaveLength(2);
+    const short = await round([...right(3), false]);
+    expect(await round(right(12))).not.toContain(short.at(-1));
+  });
+
+  it('и даже если её повтор уже загружен следующим вопросом', async () => {
+    let early = 0;
+    for (let answers = 4; answers <= 9; answers++) {
+      const quiz = quizOf(source().api);
+      quiz.choose(B1);
+      quiz.prepare();
+      await quiz.feed.prime();
+      quiz.open();
+      const wrong = await quiz.feed.take();
+      quiz.answered(wrong, { correct: false, timeMs: 1000 });
+      for (let i = 1; i < answers; i++)
+        quiz.answered(await quiz.feed.take(), { correct: true, timeMs: 1000 });
+      await quiz.feed.prime();
+      if (quiz.feed.ready?.id === wrong.id) early++;
+      quiz.prepare();
+      await quiz.feed.prime();
+      expect(quiz.feed.ready?.id).not.toBe(wrong.id);
+      expect(quiz.open()).toBe('task');
+    }
+    // иначе проверка ничего не проверила
+    expect(early).toBe(1);
+  });
+
   it('источник за счёт игрока молчит, пока темы не выбраны его рукой', async () => {
     const own = memoryStorage();
     own.set('quiz', JSON.stringify({ chosen: true, config: B1 }));
@@ -345,11 +390,12 @@ D) Er hat vor, am ${i}. Mai früh aufstehen.`);
 });
 
 describe('текст задания', () => {
+  const show = (text: string, answer: string): string | undefined =>
+    fillGaps(text, answer)
+      ?.map((line) => line.map((p) => (p.filled ? `[${p.text}]` : p.text)).join(''))
+      .join(' / ');
+
   it('верный ответ встаёт в пропуск, а два пропуска делят его тире', () => {
-    const show = (text: string, answer: string): string | undefined =>
-      fillGaps(text, answer)
-        ?.map((p) => (p.filled ? `[${p.text}]` : p.text))
-        .join('');
     expect(show('Er ___ nach Hause.', 'geht')).toBe('Er [geht] nach Hause.');
     expect(show('___ ist das?', 'Wer')).toBe('[Wer] ist das?');
     expect(show('Gestern (1) ___ sie nach Hamburg (2) ___.', 'ist – gefahren')).toBe(
@@ -357,6 +403,16 @@ describe('текст задания', () => {
     );
     expect(show('Gestern (1) ___ sie (2) ___.', 'gefahren')).toBeUndefined();
     expect(show('Ohne Lücke.', 'geht')).toBeUndefined();
+  });
+
+  it('и с ответом у каждой реплики своя строка', () => {
+    // модель пишет диалог и одной строкой, и с переносами
+    expect(show('— Wo ist der Plan? — Du hast ihn auf ___ gelegt!', 'den Stuhl')).toBe(
+      '— Wo ist der Plan? / — Du hast ihn auf [den Stuhl] gelegt!',
+    );
+    expect(show('— Wem ___ der Hut?\n— Der gehört ___.', 'gehört – mir')).toBe(
+      '— Wem [gehört] der Hut? / — Der gehört [mir].',
+    );
   });
 
   it('части предложения становятся кубиками, вступление — строкой', () => {

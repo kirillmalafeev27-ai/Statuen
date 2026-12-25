@@ -8,7 +8,7 @@ import type { Question, QuestionProvider } from './types';
  */
 export class LocalBankProvider implements QuestionProvider {
   private readonly recent: string[] = [];
-  private readonly retries: { id: string; in: number }[] = [];
+  private retries: { id: string; in: number }[] = [];
   private deck: string[] = [];
   private readonly byId: Map<string, Question>;
 
@@ -31,6 +31,10 @@ export class LocalBankProvider implements QuestionProvider {
     if (correct || !this.byId.has(id) || this.retries.some((r) => r.id === id)) return;
     const { retryAfterMin, retryAfterMax } = balance.question;
     this.retries.push({ id, in: randInt(this.rng, retryAfterMin, retryAfterMax) });
+  }
+
+  newRound(): void {
+    this.retries = [];
   }
 
   /** Вопрос, чья очередь вернуться. Счётчик тикает на каждом показе. */

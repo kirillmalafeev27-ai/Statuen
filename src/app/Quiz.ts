@@ -56,6 +56,7 @@ export class Quiz {
   /** Скоро раунд: заказать первый вопрос. Вернёт, какими вопросы будут, если генерация не подведёт */
   prepare(): QuestionKind {
     const { feed, topics } = this;
+    feed.newRound();
     topics?.setRound(null);
     const kind = topics?.expects ?? 'bank';
     // с прошлого раза мог остаться вопрос другого вида — или заказ на него

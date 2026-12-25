@@ -163,6 +163,25 @@ describe('вопросы от ИИ', () => {
     expect((await many(p, 6)).map((q) => q.id)).toContain(wrong.id);
   });
 
+  it('новый раунд забывает ошибки прошлого, а готовые задания бережёт', async () => {
+    const s = server();
+    const spare = bank();
+    const newRound = vi.fn();
+    const p = provider(over(s.fetch), { ...spare, newRound });
+    p.configure(B1);
+    const [wrong] = await many(p, 2);
+    p.report({ id: wrong!.id, correct: false, timeMs: 3000 });
+    const asked = s.tasks().length;
+    p.newRound();
+    const next = await many(p, 6);
+    expect(next.map((q) => q.id)).not.toContain(wrong!.id);
+    // задания — из уже полученных блоков: за новый раунд модели не платят
+    expect(next.every((q) => kindOf(q) === 'task')).toBe(true);
+    expect(s.tasks()).toHaveLength(asked);
+    // запасной банк тоже узнаёт о новом раунде
+    expect(newRound).toHaveBeenCalledOnce();
+  });
+
   it('генерации на сервере нет — сразу банк, и больше не спрашиваем', async () => {
     const s = server({ status: 503 });
     const p = provider(over(s.fetch));

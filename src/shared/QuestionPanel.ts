@@ -3,7 +3,7 @@ import { button, cutButton, el, icon } from '../ui/dom';
 import { dress } from '../ui/paper';
 import { Peeker } from '../ui/Peeker';
 import type { Question } from './questions/types';
-import { bricksOf, fillGaps, isLongOptions, promptLines } from './taskText';
+import { bricksOf, fillGaps, isLongOptions, promptLines, type Piece } from './taskText';
 
 export interface PanelStrings {
   label: string;
@@ -214,11 +214,10 @@ export class QuestionPanel {
   /** Материал: реплики — каждая со своей строки, пропуск — черта, части предложения — ярлычки */
   private write(text: string, lang: string, format?: string, answer?: string): void {
     const box = this.promptText;
-    const filled = answer === undefined ? null : fillGaps(text, answer);
     const bricks = format === 'wortstellung' && !answer ? bricksOf(text) : null;
-    let parts: { text: string; filled: boolean }[][];
-    if (filled) parts = [filled];
-    else parts = promptLines(text).map((line) => [{ text: line, filled: false }]);
+    const parts: Piece[][] =
+      (answer === undefined ? null : fillGaps(text, answer)) ??
+      promptLines(text).map((line) => [{ text: line, filled: false }]);
     if (bricks) {
       box.replaceChildren(
         ...(bricks.lead ? [el('span', { class: 'question__line', text: bricks.lead })] : []),

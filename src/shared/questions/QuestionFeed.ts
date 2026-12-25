@@ -9,6 +9,8 @@ export class QuestionFeed {
   private loaded: Question | null = null;
   /** растёт с каждой отменой: по нему заказ узнаёт, что он уже не нужен */
   private epoch = 0;
+  /** ошибки этого раунда */
+  private readonly wrong = new Set<string>();
   /** Вопрос пришёл заранее — можно подготовить к нему озвучку */
   onLoad: (q: Question) => void = () => undefined;
 
@@ -40,7 +42,16 @@ export class QuestionFeed {
   }
 
   report(r: { id: string; correct: boolean; timeMs: number }): void {
+    if (r.correct) this.wrong.delete(r.id);
+    else this.wrong.add(r.id);
     this.source.report(r);
+  }
+
+  /** Ошибки прошлого раунда в новом не возвращаются, даже если повтор уже загружен */
+  newRound(): void {
+    this.source.newRound?.();
+    if (this.loaded && this.wrong.has(this.loaded.id)) this.drop();
+    this.wrong.clear();
   }
 
   private ordered(): Promise<Question> {
