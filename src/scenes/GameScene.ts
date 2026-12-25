@@ -127,6 +127,8 @@ export class GameScene extends Phaser.Scene {
   private quakeT = 0;
   private darkT = 0;
   private focus = { x: 0, y: 0, k: 0 };
+  /** где на экране кончается название в меню, CSS px */
+  private roof = 0;
   /** финал: панели ушли, и зал выезжает на середину экрана, 0 … 1 */
   private centered = 0;
   /** сколько длится финал по часам картинки, мс */
@@ -334,8 +336,18 @@ export class GameScene extends Phaser.Scene {
   private menuAim(): Spot {
     const { w, h } = this.view;
     const p = this.o.at(ptOf(this.round!.state.hero.cell));
-    const lift = w > h ? balance.view.menuLiftWide : balance.view.menuLift;
-    return { x: wx(p.x), y: wy(p.y) - ((lift * h) / this.cellPx) * UNIT };
+    const { menuLift, menuLiftWide, menuCap, menuGapPx } = balance.view;
+    const k = UNIT / this.cellPx;
+    const y = wy(p.y);
+    // на низком экране лента под названием садилась на фуражку: тогда сторож стоит ещё ниже
+    const clear = y - menuCap * UNIT + (h / 2 - this.roof - menuGapPx) * k;
+    return { x: wx(p.x), y: Math.min(y - (w > h ? menuLiftWide : menuLift) * h * k, clear) };
+  }
+
+  setRoof(px: number): void {
+    if (px === this.roof) return;
+    this.roof = px;
+    if (this.world && this.view.menu) this.place();
   }
 
   private shake(px: number): void {

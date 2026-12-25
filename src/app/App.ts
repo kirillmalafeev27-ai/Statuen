@@ -284,7 +284,14 @@ export class App {
     this.hud.layout(l.hud.h, l.hud.w);
     this.panel.peeker.scale = l.landscape ? (l.compact ? 0.3 : 0.52) : l.compact ? 0.31 : 0.38;
     this.title.layout(this.titleSize);
+    this.raiseRoof();
     return { w, h, landscape: l.wide, low: l.compact, field: l.field };
+  }
+
+  /** Сцене под меню нужно знать, где кончается название: сторож не должен попасть под ленту */
+  private raiseRoof(): void {
+    const top = this.host.current?.root.querySelector<HTMLElement>('.menu__top');
+    if (top) this.stage?.scene.setRoof(top.offsetTop + top.offsetHeight);
   }
 
   private get titleSize(): number {
@@ -397,6 +404,7 @@ export class App {
     this.shade.classList.toggle('is-on', !!s?.dim);
     this.stageBox.classList.toggle('is-blurred', this.wantsFrozen);
     this.stageBox.classList.toggle('is-covered', !!s?.covers);
+    this.raiseRoof();
     if (this.stage) {
       this.stage.scene.frozen = this.wantsFrozen;
       this.stage.rest(!!s?.covers);
