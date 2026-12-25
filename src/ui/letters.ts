@@ -201,11 +201,20 @@ export class LivingTitle {
     return this;
   }
 
-  /** Запомнить, где стоят буквы: спрашивать об этом браузер каждый кадр дорого */
+  /**
+   * Запомнить, где стоят буквы внутри игры: спрашивать об этом браузер каждый кадр дорого. Место берётся
+   * из вёрстки, без анимаций: название ещё въезжает, а светить уже можно.
+   */
   place(): void {
     for (const l of this.letters) {
-      const b = l.node.getBoundingClientRect();
-      l.at = { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+      let [x, y] = [l.node.offsetWidth / 2, l.node.offsetHeight / 2];
+      let n: HTMLElement | null = l.node;
+      while (n && !n.classList.contains('statuen')) {
+        x += n.offsetLeft;
+        y += n.offsetTop;
+        n = n.offsetParent as HTMLElement | null;
+      }
+      l.at = { x, y };
     }
   }
 

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { Workshop } from '../art/Workshop';
+import { Workshop, type ArtNeed } from '../art/Workshop';
 import { balance } from '../config/balance';
 import type { LevelConfig } from '../config/levels';
 import { palette } from '../config/palette';
@@ -17,6 +17,13 @@ export interface StageSize {
   low: boolean;
   /** куда встаёт зал в раунде */
   field: CssRect;
+}
+
+export interface BakeOptions {
+  /** заставка меню, а не раунд */
+  menu: boolean;
+  low: boolean;
+  words: SfxLang;
 }
 
 /**
@@ -134,17 +141,28 @@ export class Stage {
     return Math.max(low ? 72 : 90, Math.min(cell, low ? quality.texelsPerCellLow : quality.maxTexelsPerCell));
   }
 
+  private needOf(config: LevelConfig, hall: Hall, opts: BakeOptions): ArtNeed {
+    const view = this.viewOf(opts.menu, opts.low);
+    const plan = planOf(config, hall, orient(this.size.landscape), view.low);
+    return { ppc: this.density(opts.low), plan, words: opts.words };
+  }
+
+  /** Придётся ли что-то перерисовать, чтобы показать этот зал при нынешнем размере */
+  needs(config: LevelConfig, hall: Hall, opts: BakeOptions): boolean {
+    return this.shop.needs(this.needOf(config, hall, opts));
+  }
+
   /** Испечь всё, чтобы показать этот зал при нынешнем размере экрана */
   async bake(
     config: LevelConfig,
     hall: Hall,
-    opts: { menu: boolean; low: boolean; words: SfxLang },
+    opts: BakeOptions,
     onProgress?: (u: number) => void,
   ): Promise<void> {
+    // прежний зал разбирается заранее: его картинки мастерская сейчас выбросит, а рисовать их ещё пытались бы
+    this.scene.tearDown();
     this.frame(opts.menu, opts.low);
-    const view = this.viewOf(opts.menu, opts.low);
-    const plan = planOf(config, hall, orient(this.size.landscape), view.low);
-    await this.shop.prepare({ ppc: this.density(opts.low), plan, words: opts.words }, onProgress);
+    await this.shop.prepare(this.needOf(config, hall, opts), onProgress);
     this.scene.install(this.shop.art, this.shop.hall);
   }
 

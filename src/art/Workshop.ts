@@ -99,6 +99,12 @@ export class Workshop {
     return !this.density || r > balance.view.rebakeRatio || r < 1 / (balance.view.rebakeRatio * 1.6);
   }
 
+  /** Сменится ли при таком запросе хоть одна картинка: тогда сцену придётся собрать заново */
+  needs(need: ArtNeed): boolean {
+    const { made } = this;
+    return this.isStale(need.ppc) || made.words !== need.words || made.plan !== JSON.stringify(need.plan);
+  }
+
   async prepare(need: ArtNeed, onProgress: (u: number) => void = () => undefined): Promise<void> {
     const t0 = performance.now();
     await Promise.all(['400', '700', '900'].map((w) => document.fonts.load(`${w} 40px Rubik`, 'Aя')));

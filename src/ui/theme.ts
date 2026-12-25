@@ -4,6 +4,8 @@ import { palette } from '../config/palette';
 export function applyTheme(root: HTMLElement): void {
   const set = (name: string, value: string): void => root.style.setProperty(`--${name}`, value);
   for (const [name, value] of Object.entries(palette.ui)) set(name, value);
+  set('white', palette.white);
+  set('black', palette.black);
   set('good', palette.good);
   set('good-deep', palette.goodDeep);
   set('bad', palette.bad);

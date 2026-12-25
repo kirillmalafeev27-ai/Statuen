@@ -1,0 +1,177 @@
+/**
+ * Снимки экранов для docs/screens и для глаз: `npx tsx tests/e2e/shots.ts <папка> <ширина>x<высота>[@dpr] <сцена…>`.
+ * Нужен запущенный dev-сервер на порту 5180 (или PORT).
+ */
+import { chromium, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { aim, answer, fakeServer, openGame, roundIsOn, type OpenOptions } from './helpers';
+
+const [out = 'shots', size = '390x844', ...names] = process.argv.slice(2);
+const [box = '390x844', dpr = '1'] = size.split('@');
+const [width, height] = box.split('x').map(Number) as [number, number];
+mkdirSync(out, { recursive: true });
+
+const browser = await chromium.launch({
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
+
+const rich = {
+  levels: {
+    1: { stars: 3, bestMs: 74_300 },
+    2: { stars: 2, bestMs: 98_100 },
+    3: { stars: 1, bestMs: 131_000 },
+    4: { stars: 2, bestMs: 118_000 },
+  },
+  found: ['teddy', 'umbrella', 'glove', 'camera', 'backpack'],
+};
+
+const open = async (o: OpenOptions = {}): Promise<{ page: Page; shot: (name: string) => Promise<void> }> => {
+  const context = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: Number(dpr),
+    baseURL: `http://localhost:${process.env.PORT ?? 5180}`,
+    hasTouch: width < 600,
+  });
+  const page = await context.newPage();
+  const errors = await openGame(page, o);
+  return {
+    page,
+    shot: async (name) => {
+      await page.screenshot({ path: `${out}/${name}-${box}.png` });
+      errors.splice(0).forEach((e) => console.log(`${name}: ${e}`));
+    },
+  };
+};
+const click = (page: Page, name: string): Promise<void> => page.getByRole('button', { name }).first().click();
+
+const play = async (page: Page, level: number): Promise<void> => {
+  await page.evaluate((id) => void window.__statuen.play(id), level);
+  await page.waitForSelector('.intro');
+};
+
+const scenes: Record<string, () => Promise<void>> = {
+  async menu() {
+    const { page, shot } = await open({ progress: rich });
+    await page.waitForTimeout(1500);
+    await shot('menu');
+  },
+  async halls() {
+    const { page, shot } = await open({ progress: rich });
+    await click(page, 'Залы');
+    await page.waitForTimeout(1300);
+    await shot('halls');
+  },
+  async settings() {
+    const { page, shot } = await open();
+    await click(page, 'Настройки');
+    await page.waitForTimeout(900);
+    await shot('settings');
+  },
+  async topics() {
+    const context = await browser.newContext({
+      viewport: { width, height },
+      deviceScaleFactor: Number(dpr),
+      baseURL: `http://localhost:${process.env.PORT ?? 5180}`,
+    });
+    const page = await context.newPage();
+    await fakeServer(page, { ready: true, hold: true });
+    await openGame(page, { served: true, progress: rich });
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: `${out}/menu-ticket-${box}.png` });
+    await page.click('.ticket');
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `${out}/topics-${box}.png` });
+  },
+  async intro() {
+    const { page, shot } = await open({ progress: rich });
+    await play(page, 4);
+    await page.waitForTimeout(1300);
+    await shot('intro');
+  },
+  async play() {
+    const { page, shot } = await open({ progress: rich, seed: 5 });
+    await play(page, 3);
+    await page.click('.intro');
+    await roundIsOn(page);
+    for (let i = 0; i < 6; i++) {
+      if (!(await aim(page))) break;
+      await answer(page, true);
+    }
+    await aim(page);
+    await page.waitForTimeout(700);
+    await shot('play');
+    await page.keyboard.press('p');
+    await page.waitForTimeout(700);
+    await shot('pause');
+  },
+  async danger() {
+    const { page, shot } = await open({ progress: rich, seed: 11 });
+    await play(page, 6);
+    await page.click('.intro');
+    await roundIsOn(page);
+    for (let i = 0; i < 5; i++) {
+      if (!(await aim(page))) break;
+      await answer(page, true);
+    }
+    await page.waitForFunction(
+      () => window.__statuen.round!.state.statues.some((s) => s.danger === 'danger'),
+      null,
+      {
+        timeout: 30_000,
+      },
+    );
+    await page.waitForTimeout(250);
+    await shot('danger');
+  },
+  async lesson() {
+    const { page, shot } = await open({ fresh: true });
+    await play(page, 1);
+    await page.click('.intro');
+    await page.waitForSelector('.lesson');
+    await page.waitForTimeout(900);
+    await shot('lesson');
+  },
+  async won() {
+    const { page, shot } = await open({ progress: { levels: {} } });
+    await play(page, 1);
+    await page.click('.intro');
+    await roundIsOn(page);
+    for (let i = 0; i < 60; i++) {
+      if (await page.evaluate(() => window.__statuen.round!.over)) break;
+      await aim(page);
+      await answer(page, true);
+      await page.waitForTimeout(120);
+    }
+    await page.waitForTimeout(1300);
+    await shot('finale-won');
+    await page.waitForSelector('.results', { timeout: 30_000 });
+    await page.waitForTimeout(2600);
+    await shot('won');
+  },
+  async lost() {
+    const { page, shot } = await open({ progress: rich, seed: 11 });
+    await play(page, 5);
+    await page.click('.intro');
+    await roundIsOn(page);
+    for (let i = 0; i < 3; i++) {
+      await aim(page);
+      await answer(page, true);
+    }
+    await page.waitForFunction(() => window.__statuen.round!.over, null, { timeout: 90_000 });
+    await page.waitForTimeout(1300);
+    await shot('finale-lost');
+    await page.waitForSelector('.results', { timeout: 30_000 });
+    await page.waitForTimeout(2600);
+    await shot('lost');
+  },
+};
+
+for (const name of names.length ? names : Object.keys(scenes)) {
+  try {
+    await scenes[name]!();
+    console.log(`ok ${name}`);
+  } catch (e) {
+    console.log(`FAIL ${name}: ${String(e).slice(0, 600)}`);
+  }
+}
+await browser.close();

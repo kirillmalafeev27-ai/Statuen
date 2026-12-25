@@ -104,7 +104,7 @@ function drawTorch(ctx: CanvasRenderingContext2D, h: number): void {
 export class Hud {
   readonly root: HTMLElement;
   private readonly keys = el('div', { class: 'hud__keys', attrs: { role: 'img' } });
-  private readonly lamp = el('div', {
+  readonly lamp = el('div', {
     class: 'hud__lamp',
     attrs: { role: 'meter', 'aria-label': ru.hud.lamp, 'aria-valuemin': '0', 'aria-valuemax': '100' },
   });
@@ -143,6 +143,8 @@ export class Hud {
     const gh = Math.round(h * 0.62);
     this.lamp.style.width = `${wide}px`;
     this.lamp.style.height = `${gh}px`;
+    // луч начинается от стекла фонаря, а не от края плашки
+    this.lamp.style.setProperty('--torch', `${gh * 0.86}px`);
     const layer = (kind: 'empty' | 'full' | 'low'): HTMLElement =>
       el(
         'span',

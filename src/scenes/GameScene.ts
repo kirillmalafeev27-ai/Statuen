@@ -358,6 +358,10 @@ export class GameScene extends Phaser.Scene {
     const s = this.cellPx;
     return { x: a.x, y: a.y, w: s, h: s };
   }
+  /** Освещена ли точка канвы (CSS px): по ней живут буквы названия */
+  litAt(x: number, y: number): boolean {
+    return !!this.world && this.beam.covers(this.toWorld(x, y));
+  }
   heroRect(): CssRect {
     const f = this.hero.feet;
     const a = this.toCss({ x: f.x - UNIT * 0.4, y: f.y - UNIT * 1.4 });

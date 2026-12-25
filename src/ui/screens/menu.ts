@@ -93,9 +93,44 @@ export interface HallCard {
   best: string | null;
 }
 
-/** Полка бюро находок: что уже нашлось — в цвете и с подписью, остальное — тень и знак вопроса */
-function shelf(found: ReadonlySet<LostKind>, scale: number): HTMLElement {
+/** Бюро находок: что уже нашлось — в цвете и с подписью, остальное — тень и знак вопроса */
+function lostAndFound(found: ReadonlySet<LostKind>, scale: number): HTMLElement {
   const f = ru.found;
+  const thing = (kind: LostKind): HTMLElement => {
+    const have = found.has(kind);
+    const name = lostNames[kind];
+    const art = picture([-44, -46, 88, 92], scale, (ctx) => {
+      drawLost(ctx, kind);
+      if (have) return;
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.fillStyle = palette.ui.panelDeep;
+      ctx.fillRect(-60, -60, 120, 120);
+    });
+    return el(
+      'li',
+      {
+        class: `found__thing ${have ? 'is-found' : ''}`,
+        attrs: { 'aria-label': have ? `${name.de}, ${name.ru}` : f.missing },
+      },
+      el('span', { class: 'found__art' }, art, have ? null : el('span', { class: 'found__what', text: '?' })),
+      el(
+        'span',
+        { class: 'found__name' },
+        have && el('b', { text: name.de, attrs: { lang: 'de' } }),
+        have && el('span', { text: name.ru }),
+      ),
+    );
+  };
+  // вещи стоят на двух полочках; в ширину полочки встают в один ряд
+  const half = LOST_KINDS.length / 2;
+  const boards = [LOST_KINDS.slice(0, half), LOST_KINDS.slice(half)].map((kinds) =>
+    el(
+      'div',
+      { class: 'found__board' },
+      el('div', { class: 'found__plank', paper: 'shelf' }),
+      el('ul', { class: 'found__things' }, ...kinds.map(thing)),
+    ),
+  );
   return el(
     'section',
     { class: 'found', attrs: { 'aria-label': f.titleRu } },
@@ -105,43 +140,7 @@ function shelf(found: ReadonlySet<LostKind>, scale: number): HTMLElement {
       el('h3', { class: 'found__title', paper: 'stripPlum', text: f.title, attrs: { lang: 'de' } }),
       el('p', { class: 'found__note', text: `${f.titleRu}: ${f.count(found.size, LOST_KINDS.length)}` }),
     ),
-    el(
-      'ul',
-      { class: 'found__things' },
-      ...LOST_KINDS.map((kind) => {
-        const have = found.has(kind);
-        const name = lostNames[kind];
-        const art = picture([-44, -46, 88, 92], scale, (ctx) => {
-          drawLost(ctx, kind);
-          if (have) return;
-          ctx.globalCompositeOperation = 'source-atop';
-          ctx.fillStyle = palette.ui.panelDeep;
-          ctx.fillRect(-60, -60, 120, 120);
-        });
-        return el(
-          'li',
-          {
-            class: `found__thing ${have ? 'is-found' : ''}`,
-            attrs: { 'aria-label': have ? `${name.de}, ${name.ru}` : f.missing },
-          },
-          el(
-            'span',
-            { class: 'found__art' },
-            art,
-            have ? null : el('span', { class: 'found__what', text: '?' }),
-          ),
-          have
-            ? el(
-                'span',
-                { class: 'found__name' },
-                el('b', { text: name.de, attrs: { lang: 'de' } }),
-                el('span', { text: name.ru }),
-              )
-            : null,
-        );
-      }),
-    ),
-    el('div', { class: 'found__plank', paper: 'shelf' }),
+    el('div', { class: 'found__boards' }, ...boards),
   );
 }
 
@@ -236,7 +235,7 @@ export function hallsScreen(
       el('h2', { class: 'screen__title', text: ru.hallsTitle }),
     ),
     rail,
-    shelf(o.found, o.thing),
+    lostAndFound(o.found, o.thing),
   );
   return {
     root,

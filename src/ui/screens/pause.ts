@@ -30,8 +30,10 @@ export function pauseScreen(
       row(ru.pause.menu, on.menu),
     ),
   );
-  const shine = (e: PointerEvent): void =>
-    title.light((x, y) => Math.hypot(x - e.clientX, y - e.clientY) < size * 1.5);
+  const shine = (e: PointerEvent): void => {
+    const o = root.getBoundingClientRect();
+    title.light((x, y) => Math.hypot(x - e.clientX + o.left, y - e.clientY + o.top) < size * 1.5);
+  };
   root.addEventListener('pointermove', shine);
   root.addEventListener('pointerdown', shine);
   return {

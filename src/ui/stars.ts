@@ -10,11 +10,11 @@ const shape = (r: number): ReturnType<typeof star> => star(r, 5, 0.47);
 function drawStar(ctx: CanvasRenderingContext2D, on: boolean): void {
   if (!on) {
     ctx.save();
-    ctx.globalAlpha = 0.5;
+    ctx.globalAlpha = 0.42;
     fill(ctx, shape(23), palette.ui.panelDeep);
     ctx.restore();
     ctx.setLineDash([6, 5]);
-    ctx.strokeStyle = palette.ui.panelLine;
+    ctx.strokeStyle = palette.ui.promptDeep;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     for (const [i, [x, y]] of shape(23)[0]!.pts.entries()) {

@@ -26,6 +26,8 @@ export interface Answer {
 export type PanelTone = 'step' | 'free' | 'ready';
 
 const MAX = 4;
+/** столько букв — ещё слово, а не фраза */
+const BRIEF = 18;
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 const clampTo = (v: number, lo: number, hi: number): number => Math.round(clamp(v, lo, hi));
 const LOOKS = ['bar--in', 'bar--good', 'bar--bad', 'bar--dim'];
@@ -287,7 +289,10 @@ export class QuestionPanel {
   }
 
   private fitPrompt(min: number): boolean {
-    const max = clampTo(this.prompt.clientHeight * 0.25, Math.max(min, 18), 34);
+    // одно слово — афиша: ему место крупнее, чем целому предложению
+    const word = (this.promptText.textContent?.length ?? 0) <= BRIEF;
+    const [share, top] = word ? [0.42, 56] : [0.25, 34];
+    const max = clampTo(this.prompt.clientHeight * share, Math.max(min, 18), top);
     return shrink(this.promptText, this.prompt, max, min);
   }
 

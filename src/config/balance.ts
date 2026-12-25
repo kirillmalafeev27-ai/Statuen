@@ -201,6 +201,8 @@ export const balance = {
     keyFlyMs: 520,
     lostFlyMs: 640,
     dustMs: 420,
+    /** вибрация телефона, когда глаза покраснели */
+    buzzMs: 40,
     wakeMs: 700,
 
     introMs: 2400,
@@ -215,7 +217,7 @@ export const balance = {
   },
 
   /** Подсказки героя (план 11.5.7) */
-  lesson: { firstAfterMs: 500, nextAfterMs: 420, lampBelow: 0.4, lostWithinSteps: 4 },
+  lesson: { firstAfterMs: 500, nextAfterMs: 420, restMs: 1400, lampBelow: 0.4, lostWithinSteps: 4 },
 
   /** Экраны и смена сцен; остальные анимации интерфейса — в poster.css */
   ui: {
@@ -262,15 +264,19 @@ export const balance = {
     hud: 44,
     hudWide: 60,
     hudCompact: 38,
-    /** экран ниже этого — тесный */
+    /** экран ниже этого — тесный; телефон боком — тоже */
     compactHeight: 700,
+    compactHeightLandscape: 520,
+    /** в ландшафте над панелью вопроса — место для головы, которая из-за неё выглядывает */
+    peek: 40,
+    peekCompact: 22,
     questionWidth: 0.34,
     questionMinWidth: 340,
     questionMaxWidthLandscape: 480,
     questionMaxWidth: 620,
     questionMaxHeight: 640,
     /** портрет: сколько высоты нужно вопросу, самое меньшее */
-    questionMinHeight: 250,
+    questionMinHeight: 262,
     questionMinHeightCompact: 206,
     /** задания генератора: доля экрана под панель — высоты в портрете, ширины в ландшафте */
     taskHeight: 0.43,
