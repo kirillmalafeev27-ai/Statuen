@@ -254,6 +254,32 @@ export async function aim(page: Page): Promise<boolean> {
   return true;
 }
 
+/**
+ * Последний шаг раунда: ключи и пропажа собраны, сторож стоит перед дверью. Числа в итогах — как у
+ * обычного раунда, а ждать его целиком не нужно.
+ */
+export const nearExit = (page: Page, extra: { blinks?: number; steps?: number } = {}): Promise<void> =>
+  page.evaluate((o) => {
+    const round = window.__statuen.round!;
+    round.patch((s) => ({
+      ...s,
+      hero: { ...s.hero, cell: s.hall.exit + 8, intent: null, ready: false, facing: 0 },
+      keys: s.keys.map((k) => ({ ...k, taken: true })),
+      lostFound: true,
+      stats: {
+        ...s.stats,
+        steps: o.steps ?? 26,
+        correct: o.steps ?? 26,
+        wrong: 2,
+        blinks: o.blinks ?? 0,
+        closest: 2,
+        answerMs: [2400, 3100, 2900],
+        exhibits: [0, 1],
+      },
+    }));
+    round.act({ type: 'SET_INTENT', dir: 0 });
+  }, extra);
+
 /** Показать свой вопрос вместо очередного */
 export const showQuestion = (page: Page, q: Question): Promise<void> =>
   page.evaluate((x) => window.__statuen.panel.show(x), q);

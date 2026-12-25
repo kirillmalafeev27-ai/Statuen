@@ -305,6 +305,11 @@ export class App {
     return r && { x: r.x + r.w / 2, y: r.y + r.h / 2 };
   }
   private get heroFocus(): Focus | null {
+    // сцену закрыла стена с афишами: занавес сходится на той, что в луче
+    if (this.host.current?.covers) {
+      const poster = this.root.querySelector<HTMLElement>('.poster.is-lit');
+      return poster && this.focusOf(this.rectOf(poster));
+    }
     return this.stage && (this.round || this.show) ? this.focusOf(this.stage.scene.heroRect()) : null;
   }
 
@@ -391,7 +396,11 @@ export class App {
   private onScreen(s: Screen | null): void {
     this.shade.classList.toggle('is-on', !!s?.dim);
     this.stageBox.classList.toggle('is-blurred', this.wantsFrozen);
-    if (this.stage) this.stage.scene.frozen = this.wantsFrozen;
+    this.stageBox.classList.toggle('is-covered', !!s?.covers);
+    if (this.stage) {
+      this.stage.scene.frozen = this.wantsFrozen;
+      this.stage.rest(!!s?.covers);
+    }
     // плашка и вопрос за открытым экраном не нажимаются и не попадают в фокус
     this.hud.root.inert = this.panel.root.inert = s !== null;
     if (s) this.twinkle.watch(s.root);

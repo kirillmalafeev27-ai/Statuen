@@ -129,6 +129,8 @@ export class GameScene extends Phaser.Scene {
   private focus = { x: 0, y: 0, k: 0 };
   /** финал: панели ушли, и зал выезжает на середину экрана, 0 … 1 */
   private centered = 0;
+  /** сколько длится финал по часам картинки, мс */
+  private finaleT = 0;
   private dragging = false;
   frozen = false;
   /** где на канве лежат места ключей и находки в плашке */
@@ -513,6 +515,7 @@ export class GameScene extends Phaser.Scene {
   /** Финал победы: дверь захлопнулась, зал заливает утро, у одной статуи на голове фуражка сторожа */
   finaleWon(): void {
     const { anim } = this;
+    this.finaleT = 0;
     const state = this.round!.state;
     const door = this.world!.doorAt;
     anim.after(balance.anim.heroStepMs, () => {
@@ -524,7 +527,8 @@ export class GameScene extends Phaser.Scene {
       this.shake(3);
       const at = this.o.landscape
         ? { x: door.x - UNIT * 0.8, y: door.y + UNIT * 0.5 }
-        : { x: door.x, y: door.y + UNIT * 0.34 };
+        : // у низкой стены он отходит на шаг: над головой должно читаться «Ausgang»
+          { x: door.x, y: door.y + UNIT * (this.view.low ? 0.74 : 0.34) };
       this.hero.win(at);
       this.world!.morning();
       anim.run(balance.anim.morningMs * 1.6, (u) => this.atmosphere.morning(u));
@@ -551,6 +555,7 @@ export class GameScene extends Phaser.Scene {
   /** Финал поражения: сторож каменеет снизу вверх, вырастает табличка, статуи стоят как ни в чём не бывало */
   finaleLost(): void {
     const { anim } = this;
+    this.finaleT = 0;
     const state = this.round!.state;
     this.hints.hidden = true;
     this.hints.sync(state, this.statues);
@@ -593,17 +598,19 @@ export class GameScene extends Phaser.Scene {
    * (вкладка скрыта), вернёт null.
    */
   snapshot(aspect: number): Promise<HTMLImageElement | null> {
-    const { w, h, dpr } = this.view;
-    const at = this.heroRect();
-    const width = Math.min(w, h * aspect, this.cellPx * 5.4);
-    const height = width / aspect;
-    // в широком зале дверь справа: в кадре нужнее зал, чем темнота за стеной
-    const aside = this.o.landscape && this.round?.state.status === 'won' ? 0.7 : 0.5;
-    const x = Math.min(w - width, Math.max(0, at.x + at.w / 2 - width * aside));
-    const y = Math.min(h - height, Math.max(0, at.y + at.h * 0.6 - height * 0.56));
+    this.catchUp();
     return new Promise((done) => {
       const late = setTimeout(() => done(null), 700);
       this.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+        // место на экране — по только что нарисованному кадру: камера в финале едет
+        const { w, h, dpr } = this.view;
+        const at = this.heroRect();
+        const width = Math.min(w, h * aspect, this.cellPx * 5.4);
+        const height = width / aspect;
+        // в широком зале дверь справа: в кадре нужнее зал, чем темнота за стеной
+        const aside = this.o.landscape && this.round?.state.status === 'won' ? 0.7 : 0.5;
+        const x = Math.min(w - width, Math.max(0, at.x + at.w / 2 - width * aside));
+        const y = Math.min(h - height, Math.max(0, at.y + at.h * 0.6 - height * 0.56));
         this.renderer.snapshotArea(
           Math.round(x * dpr),
           Math.round(y * dpr),
@@ -622,6 +629,13 @@ export class GameScene extends Phaser.Scene {
         this.redraw();
       });
     });
+  }
+  /** Финал пропустили касанием или телефон не успевал рисовать: доигрываем до кадра, который снимаем */
+  private catchUp(): void {
+    if (!this.world || !this.round?.over) return;
+    const { photoWonMs, photoLostMs } = balance.anim;
+    const due = this.round.state.status === 'won' ? photoWonMs : photoLostMs;
+    while (this.finaleT < due) this.animate(0.04, this.round.state);
   }
   private redraw(): void {
     const { renderer } = this;
@@ -646,9 +660,13 @@ export class GameScene extends Phaser.Scene {
     const dt = Math.min(delta, balance.maxFrameMs) / 1000;
     if (!round.state.paused) this.show?.update(dt);
     round.advance();
-    const { state } = round;
-    if (state.paused) return;
+    if (!round.state.paused) this.animate(dt, round.state);
+  }
+
+  /** Картинка проживает `dt` секунд; правила идут по своим часам */
+  private animate(dt: number, state: GameState): void {
     this.anim.update(dt * 1000);
+    this.finaleT += dt * 1000;
     if (!this.world) return;
     if (this.quake > 0) {
       this.quake = Math.max(0, this.quake - dt * (this.quake * 7 + 1));
@@ -667,7 +685,8 @@ export class GameScene extends Phaser.Scene {
     this.hints.update(dt, this.statues, this.beam);
     this.atmosphere.update(dt, this.beam, this.hero.lampAt, chargeOf(state));
     this.particles.update(dt);
-    if (!this.show) {
+    const { round } = this;
+    if (!this.show && round) {
       this.juice.update(dt, state, round.running && !round.over && !round.held);
       this.proxy.lamp(round.running && !round.over ? chargeOf(state) : null);
     }

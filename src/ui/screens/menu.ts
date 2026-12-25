@@ -9,6 +9,7 @@ import type { LivingTitle } from '../letters';
 import { picture } from '../picture';
 import { POSTER, posterPair } from '../posters';
 import { starRow } from '../stars';
+import { PosterWall } from '../wall';
 import type { Screen } from './Screen';
 
 /** Кнопка с картинкой ключа: «Залы» */
@@ -149,7 +150,10 @@ function lostAndFound(found: ReadonlySet<LostKind>, scale: number): HTMLElement 
   );
 }
 
-/** Афиши залов на стене: та, на которую смотришь, освещена (план 11.5.2) */
+/**
+ * Афиши залов на стене музея (план 11.5.2). Фонарь держит ту, на которую смотришь: по стене и по афишам
+ * скользит один и тот же круг, и цвет есть только в нём.
+ */
 export function hallsScreen(
   cards: readonly HallCard[],
   o: { scale: number; found: ReadonlySet<LostKind>; thing: number; current: number },
@@ -162,7 +166,11 @@ export function hallsScreen(
     const b = button(
       {
         class: 'poster',
-        onClick: () => on.pick(c.id),
+        onClick: () => {
+          // палец приходит без наведения: сначала луч на афишу, потом в зал
+          if (!slides()) turn(b, true);
+          on.pick(c.id);
+        },
         label: c.open ? `${name}, ${ru.stars(c.stars)}` : `${name}, ${ru.hallLocked}`,
         attrs: { 'data-hall': String(c.id) },
       },
@@ -198,11 +206,37 @@ export function hallsScreen(
         cards.findIndex((c) => c.id === o.current),
       )
     ]!;
+  const wall = new PosterWall();
   let lit: HTMLButtonElement | null = null;
   let hovered: HTMLButtonElement | null = null;
+  const slides = (): boolean => rail.scrollWidth > rail.clientWidth + 8;
+  /** Поставить круг света. `glide` — он переезжает, а не прыгает; `open` — насколько раскрыт */
+  const shine = (glide: boolean, open = 1): void => {
+    root.classList.toggle('is-gliding', glide);
+    const from = rail.offsetLeft - rail.scrollLeft;
+    const at = lit ?? home;
+    const y = rail.offsetTop + home.offsetTop + home.offsetHeight * 0.49;
+    // заголовок и подпись полки остаются в темноте: на свету их не прочесть
+    const wide = Math.min(
+      Math.hypot(home.offsetWidth, home.offsetHeight) * 0.53,
+      y - header.offsetTop - header.offsetHeight + 4,
+      shelf.offsetTop + 2 - y,
+    );
+    const spot = {
+      x: slides() && !hovered ? rail.clientWidth / 2 : from + at.offsetLeft + at.offsetWidth / 2,
+      y,
+      r: wide * open,
+    };
+    wall.aim(spot);
+    for (const p of posters) {
+      const own = p.querySelector<HTMLElement>('.poster__lit');
+      const [x, y] = [spot.x - from - p.offsetLeft, spot.y - rail.offsetTop - p.offsetTop];
+      if (own) own.style.clipPath = `circle(${spot.r}px at ${x}px ${y}px)`;
+    }
+  };
   const light = (quiet = false): void => {
     let next = hovered;
-    if (!next && rail.scrollWidth > rail.clientWidth + 8) {
+    if (!next && slides()) {
       const mid = rail.scrollLeft + rail.clientWidth / 2;
       const far = (p: HTMLElement): number => Math.abs(p.offsetLeft + p.offsetWidth / 2 - mid);
       next = posters.reduce((a, b) => (far(b) < far(a) ? b : a));
@@ -215,42 +249,79 @@ export function hallsScreen(
     next.classList.add('is-lit');
     if (!quiet) on.look();
   };
-  rail.addEventListener('scroll', () => light(), { passive: true });
+  /** Навести луч на афишу; если стена листается, к лучу подъезжает сама афиша */
+  const turn = (p: HTMLButtonElement, quiet = false): void => {
+    if (slides()) {
+      hovered = null;
+      p.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      return;
+    }
+    hovered = p;
+    light(quiet);
+    shine(true);
+  };
+  rail.addEventListener(
+    'scroll',
+    () => {
+      light();
+      shine(false);
+    },
+    { passive: true },
+  );
   for (const p of posters) {
     p.addEventListener('pointerenter', (e) => {
-      if (e.pointerType !== 'mouse' || p.disabled) return;
-      hovered = p;
-      light();
+      if (e.pointerType === 'mouse' && !p.disabled && !slides()) turn(p);
     });
     p.addEventListener('focus', () => {
-      if (!p.matches(':focus-visible')) return;
-      hovered = p;
-      light();
-      p.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      if (p.matches(':focus-visible')) turn(p);
     });
   }
 
-  const root = el(
-    'div',
-    { class: 'screen halls' },
-    el(
-      'header',
-      { class: 'halls__head' },
-      button({ class: 'round-button', paper: 'round', onClick: on.back, label: ru.back }, icon('back')),
-      el('h2', { class: 'screen__title', text: ru.hallsTitle }),
-    ),
-    rail,
-    lostAndFound(o.found, o.thing),
+  const shelf = lostAndFound(o.found, o.thing);
+  const heading = el('h2', { class: 'screen__title', text: ru.hallsTitle });
+  const header = el(
+    'header',
+    { class: 'halls__head' },
+    button({ class: 'round-button', paper: 'round', onClick: on.back, label: ru.back }, icon('back')),
+    heading,
   );
+  const root = el('div', { class: 'screen halls' }, wall.root, header, rail, shelf);
+  // стрелки водят лучом от афиши к афише
+  root.addEventListener('keydown', (e) => {
+    const side = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!side) return;
+    e.preventDefault();
+    const at = posters.indexOf(lit ?? home);
+    const way = side > 0 ? posters.slice(at + 1) : posters.slice(0, at).reverse();
+    way.find((p) => !p.disabled)?.focus({ preventScroll: true });
+  });
   return {
     root,
     focus: home,
     back: on.back,
-    dim: true,
-    blur: true,
+    covers: true,
     shown: () => {
       rail.scrollLeft = home.offsetLeft + home.offsetWidth / 2 - rail.clientWidth / 2;
+      wall.paint({
+        w: root.clientWidth,
+        h: root.clientHeight,
+        // гвозди афиш вбиты в рейку, а полка находок стоит у панелей
+        rail: rail.offsetTop + home.offsetTop - 18,
+        dado: shelf.offsetTop - 7,
+        above: slides()
+          ? []
+          : posters.flatMap((p, i) => {
+              const x = rail.offsetLeft + p.offsetLeft + p.offsetWidth / 2;
+              const free = heading.offsetLeft + heading.offsetWidth + 70;
+              return x > free ? [{ hall: cards[i]!.hall, x }] : [];
+            }),
+      });
       light(true);
+      shine(false, 0);
+    },
+    visible: () => {
+      // фонарь включился: круг раскрывается из темноты
+      requestAnimationFrame(() => requestAnimationFrame(() => shine(true)));
     },
   };
 }

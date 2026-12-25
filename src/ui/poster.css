@@ -116,6 +116,9 @@
 .statuen__stage.is-blurred {
   filter: blur(5px) saturate(0.8);
 }
+.statuen__stage.is-covered {
+  visibility: hidden;
+}
 .statuen__shade {
   position: absolute;
   inset: 0;
@@ -1160,6 +1163,39 @@
   gap: 8px;
   padding-left: 0;
   padding-right: 0;
+  isolation: isolate;
+}
+/* стена: ночная картинка, поверх неё светлая — только в круге фонаря */
+.wall {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--page);
+}
+.wall > canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.wall__lit {
+  clip-path: circle(0);
+}
+/* край луча — как в зале: кремовая кромка и две полупрозрачные полосы */
+.wall__halo {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(color-mix(in srgb, var(--warm) 46%, transparent), transparent 72%);
+  box-shadow:
+    0 0 0 3px var(--beam),
+    0 0 0 9px color-mix(in srgb, var(--warm) 26%, transparent),
+    0 0 0 19px color-mix(in srgb, var(--warm) 11%, transparent);
+}
+.is-gliding .wall__lit,
+.is-gliding .wall__halo,
+.is-gliding .poster__lit {
+  transition: 0.45s cubic-bezier(0.3, 0, 0.2, 1);
+  transition-property: clip-path, left, top, width, height;
 }
 .halls__head {
   display: flex;
@@ -1220,6 +1256,10 @@
   background: var(--panelLine);
   clip-path: polygon(50% 0, 100% 100%, 98% 100%, 50% 3px, 2% 100%, 0 100%);
 }
+/* на свету верёвка тёмная */
+.poster.is-lit .poster__string::before {
+  background: var(--ink);
+}
 .poster__string::after {
   content: '';
   position: absolute;
@@ -1235,7 +1275,6 @@
   position: absolute;
   inset: 0;
   transition: transform 0.25s var(--spring);
-  filter: drop-shadow(5px 7px 0 var(--pageDeep));
 }
 .poster__night,
 .poster__lit {
@@ -1243,13 +1282,12 @@
   inset: 0;
   max-width: none;
 }
-/* луч падает на афишу: круг раскрывается и отдаёт ей цвет */
+/* афиша цветная там, куда падает круг фонаря */
 .poster__lit {
-  clip-path: circle(0% at 50% 46%);
-  transition: clip-path 0.42s cubic-bezier(0.3, 0, 0.2, 1);
+  clip-path: circle(0);
 }
-.poster.is-lit .poster__lit {
-  clip-path: circle(88% at 50% 46%);
+.poster.is-lit {
+  z-index: 1;
 }
 .poster.is-lit .poster__sheet {
   transform: scale(1.04);
@@ -1292,9 +1330,6 @@
 .poster__lock .icon {
   width: 30px;
   height: 30px;
-}
-.poster:disabled .poster__sheet {
-  opacity: 0.72;
 }
 .star-row {
   display: inline-flex;
@@ -3035,6 +3070,7 @@
 }
 .is-landscape.is-compact .results__news {
   display: flex;
+  justify-content: center;
   gap: 18px;
 }
 .is-landscape.is-compact .result--photo {
@@ -3049,6 +3085,35 @@
 }
 .is-landscape.is-compact .results__buttons .btn > .cut__face {
   min-height: 44px;
+}
+/* маленький телефон набок: всё в одну высоту, без листания */
+@container (max-width: 720px) and (max-height: 385px) {
+  .is-landscape.is-compact .results {
+    gap: 6px;
+    padding-top: 8px;
+    padding-bottom: 6px;
+  }
+  .is-landscape.is-compact .results__cards {
+    gap: 12px;
+  }
+  .is-landscape.is-compact .result--photo {
+    flex: 0 1 160px;
+  }
+  .is-landscape.is-compact .result--seen {
+    flex: 0 1 144px;
+    padding: 10px 11px 11px;
+  }
+  .is-landscape.is-compact .result--stats {
+    flex: 0 0 278px;
+    padding: 9px 15px 11px;
+  }
+  .is-landscape.is-compact .stats {
+    gap: 1px 14px;
+    font-size: 12px;
+  }
+  .is-landscape.is-compact .stats dt {
+    white-space: nowrap;
+  }
 }
 .is-landscape.is-compact .brew__board {
   gap: 8px;

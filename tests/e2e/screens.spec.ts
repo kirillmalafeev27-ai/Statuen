@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { aim, answer, openGame, outside, startRound } from './helpers';
 
 /** Самые малые клетка и карточка ответа, CSS px (план 11.1) */
@@ -57,3 +57,71 @@ for (const { w, h, cell, bar, touch } of SIZES)
       expect(errors).toEqual([]);
     });
   });
+
+/** Стена с афишами: кто в луче, чьи середины накрыл круг и рисуется ли сцена под стеной */
+const wall = (page: Page): Promise<{ lit: string[]; covered: string[]; drawing: boolean }> =>
+  page.evaluate(() => {
+    const id = (p: Element): string => p.getAttribute('data-hall')!;
+    const posters = [...document.querySelectorAll<HTMLElement>('.poster')];
+    return {
+      lit: posters.filter((p) => p.classList.contains('is-lit')).map(id),
+      covered: posters
+        .filter((p) => {
+          const own = p.querySelector<HTMLElement>('.poster__lit');
+          const m = /circle\(([\d.]+)px at (-?[\d.]+)px (-?[\d.]+)px\)/.exec(own?.style.clipPath ?? '');
+          if (!m) return false;
+          const [r, x, y] = m.slice(1).map(Number) as [number, number, number];
+          return Math.hypot(x - p.offsetWidth / 2, y - p.offsetHeight / 2) < r * 0.5;
+        })
+        .map(id),
+      drawing: window.__statuen.stage!.game.loop.running,
+    };
+  });
+const levels = {
+  1: { stars: 3, bestMs: 61_000 },
+  2: { stars: 1, bestMs: 80_000 },
+  3: { stars: 1, bestMs: null },
+};
+
+test('афиши: луч ходит за мышью и стрелками, закрытые залы в темноте', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const errors = await openGame(page, { progress: { levels } });
+  await page.getByRole('button', { name: 'Залы' }).click();
+  await page.waitForTimeout(900);
+  expect(await outside(page, '.halls')).toEqual([]);
+  expect(await wall(page)).toEqual({ lit: ['4'], covered: ['4'], drawing: false });
+  await page.locator('.poster').nth(1).hover();
+  expect(await wall(page)).toMatchObject({ lit: ['2'], covered: ['2'] });
+  await page.keyboard.press('ArrowRight');
+  expect(await wall(page)).toMatchObject({ lit: ['3'], covered: ['3'] });
+  // дальше четвёртого залы закрыты
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+  expect(await wall(page)).toMatchObject({ lit: ['4'], covered: ['4'] });
+  await expect(page.locator('.poster:disabled')).toHaveCount(3);
+  // назад в меню: сцена снова живая
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.menu')).toBeVisible();
+  expect(await page.evaluate(() => window.__statuen.stage!.game.loop.running)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test.describe('афиши на телефоне', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('круг света стоит, афиши едут сквозь него; тап ведёт в зал', async ({ page }) => {
+    const errors = await openGame(page, { progress: { levels } });
+    await page.getByRole('button', { name: 'Залы' }).tap();
+    await page.waitForTimeout(900);
+    expect(await wall(page)).toEqual({ lit: ['4'], covered: ['4'], drawing: false });
+    // пролистать на две афиши назад
+    await page.locator('.halls__rail').evaluate((rail) => {
+      const [a, b] = rail.querySelectorAll<HTMLElement>('.poster');
+      rail.scrollBy({ left: 2 * (a!.offsetLeft - b!.offsetLeft) });
+    });
+    await expect.poll(() => wall(page)).toMatchObject({ lit: ['2'], covered: ['2'] });
+    await page.locator('.poster').nth(1).tap();
+    await expect(page.locator('.intro')).toContainText('Der Vasensaal', { timeout: 30_000 });
+    expect(await page.evaluate(() => window.__statuen.stage!.game.loop.running)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+});

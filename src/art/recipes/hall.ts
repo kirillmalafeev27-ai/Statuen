@@ -223,10 +223,11 @@ function drawFloor(ctx: Ctx, p: Paint, o: HallPlan, rng: Rng): void {
 
 // ─────────────────────────── стена ───────────────────────────
 
-function wallpaper(
+/** Обои зала: косые полосы и узор, у запасников — кирпич */
+export function wallpaper(
   ctx: Ctx,
   p: Paint,
-  o: HallPlan,
+  hall: HallId,
   x0: number,
   y0: number,
   w: number,
@@ -235,7 +236,7 @@ function wallpaper(
 ): void {
   const lit = p.ink !== null;
   fill(ctx, box(x0, y0, w, h), p.wall);
-  if (o.hall === 'depot') {
+  if (hall === 'depot') {
     // кирпич
     const bh = 13;
     for (let r = 0; r * bh < h; r++)
@@ -256,24 +257,24 @@ function wallpaper(
     );
   const sprig =
     'M0 11 C-1 4 -1 -4 0 -12 M0 5 C-6 4 -9 0 -9 -4 C-4 -4 0 0 0 5 M0 1 C6 0 9 -4 9 -8 C4 -8 0 -4 0 1 M0 -6 C-5 -7 -7 -10 -7 -13 C-3 -13 0 -10 0 -6';
-  ctx.globalAlpha = lit ? (o.hall === 'stars' || o.hall === 'throne' ? 0.85 : 0.6) : 0.9;
+  ctx.globalAlpha = lit ? (hall === 'stars' || hall === 'throne' ? 0.85 : 0.6) : 0.9;
   for (let r = 0, y = y0 + 16; y < y0 + h - 4; r++, y += 27)
     for (let x = x0 + 17 + (r % 2 ? 34 : 0); x < x0 + w; x += 68) {
       const [jx, jy] = [x + (rng() - 0.5) * 3, y + (rng() - 0.5) * 3];
       const m: Shape =
-        o.hall === 'foyer'
+        hall === 'foyer'
           ? star(6, 8, 0.42)
-          : o.hall === 'masks'
+          : hall === 'masks'
             ? boomerang(6.4)
-            : o.hall === 'stars'
+            : hall === 'stars'
               ? star(5.4, r % 2 ? 4 : 5, 0.4)
-              : o.hall === 'knights'
+              : hall === 'knights'
                 ? 'M-1.6 -7 L1.6 -7 L1.6 -2 L5.6 -2 L5.6 1.2 L1.6 1.2 L1.6 7 L-1.6 7 L-1.6 1.2 L-5.6 1.2 L-5.6 -2 L-1.6 -2 Z'
-                : o.hall === 'throne'
+                : hall === 'throne'
                   ? 'M-7 5 L-8 -5 L-3.6 0 L0 -7 L3.6 0 L8 -5 L7 5 Z'
                   : 'M0 0 Z';
-      if (o.hall === 'vases') ink(ctx, place(sprig, jx, jy), p.wallMark, { w: 2, off: [0, 0] });
-      else fill(ctx, place(m, jx, jy, o.hall === 'masks' ? rng() * 6 : 0), p.wallMark);
+      if (hall === 'vases') ink(ctx, place(sprig, jx, jy), p.wallMark, { w: 2, off: [0, 0] });
+      else fill(ctx, place(m, jx, jy, hall === 'masks' ? rng() * 6 : 0), p.wallMark);
     }
   ctx.globalAlpha = 1;
 }
@@ -423,7 +424,7 @@ function drawBackWall(ctx: Ctx, p: Paint, o: HallPlan, rng: Rng): WindowPlace[] 
   const [x0, full] = [-o.side, w + o.side + right];
   const top = -o.wall;
   const [skirt, dado, crown] = low ? [8, 0, 9] : [13, 40, 17];
-  wallpaper(ctx, p, o, x0, top, full, o.wall, rng);
+  wallpaper(ctx, p, o.hall, x0, top, full, o.wall, rng);
   // тень под карнизом и у пола
   const g = ctx.createLinearGradient(0, top, 0, 0);
   const deep = lit ? p.skirting : palette.page.deep;

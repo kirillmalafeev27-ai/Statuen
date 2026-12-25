@@ -167,7 +167,16 @@ export class Stage {
     this.scene.install(this.shop.art, this.shop.hall);
   }
 
+  /** Сцену целиком закрыл экран: незачем рисовать то, чего не видно */
+  rest(on: boolean): void {
+    const { loop } = this.game;
+    if (on && loop.running) loop.sleep();
+    else if (!on && !loop.running) loop.wake();
+  }
+
   destroy(): void {
+    // спящий Phaser не дошёл бы до собственной уборки
+    this.rest(false);
     this.watchers.forEach((f) => f());
     this.scene.tearDown();
     this.shop.destroy();

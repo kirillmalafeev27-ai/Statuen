@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { aim, answer, openGame, snapshot, startRound } from './helpers';
+import { aim, answer, nearExit, openGame, snapshot, startRound } from './helpers';
 
 test('пройти вестибюль: ключи, выход, утро, итоги', async ({ page }) => {
   test.setTimeout(150_000);
@@ -42,6 +42,33 @@ test('пройти вестибюль: ключи, выход, утро, ито�
   // «Дальше» — сразу в следующий зал
   await page.getByRole('button', { name: 'Дальше' }).click();
   await expect(page.locator('.intro')).toContainText('Der Vasensaal', { timeout: 30_000 });
+  expect(errors).toEqual([]);
+});
+
+test('финал пропустили касанием: снимок всё равно утренний, а итоги на низком экране не листаются', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  const errors = await openGame(page, { level: 1 });
+  await startRound(page);
+  await nearExit(page);
+  await answer(page, true);
+  await page.waitForTimeout(300);
+  await page.mouse.click(30, 330);
+  await expect(page.locator('.photo__shot img')).toBeVisible();
+  const light = await page.locator('.photo__shot img').evaluate((img: HTMLImageElement) => {
+    const c = Object.assign(document.createElement('canvas'), { width: 32, height: 20 });
+    const ctx = c.getContext('2d')!;
+    ctx.drawImage(img, 0, 0, 32, 20);
+    const { data } = ctx.getImageData(0, 0, 32, 20);
+    let sum = 0;
+    for (let i = 0; i < data.length; i += 4) sum += data[i]! + data[i + 1]! + data[i + 2]!;
+    return sum / (32 * 20 * 3 * 255);
+  });
+  // ночью зал темнее 0.2
+  expect(light).toBeGreaterThan(0.4);
+  const over = await page.locator('.results').evaluate((n) => n.scrollHeight - n.clientHeight);
+  expect(over).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
 

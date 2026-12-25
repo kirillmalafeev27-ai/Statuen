@@ -67,6 +67,7 @@ function drawPoster(
   const back = lit ? H.poster : n.wall;
   const deep = lit ? H.posterDeep : n.panel;
   const mark = lit ? H.posterMark : n.wallMark;
+  if (!lit) fill(ctx, place(sheet, 5, 7), palette.page.deep);
   fill(ctx, sheet, back);
   inside(ctx, sheet, () => {
     // лучи из-за статуи: то ли солнце, то ли фонарь сторожа
@@ -172,6 +173,12 @@ function drawPoster(
   }
   if (lit) ink(ctx, sheet, palette.ui.ink, { w: 2.6, off: [-1, 1.2] });
   else ink(ctx, sheet, mix(n.cutEdge, n.wall, 0.3), { w: 1.6, off: [0, 0] });
+  if (open) return;
+  // закрытый зал ещё темнее
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  fill(ctx, sheet, palette.page.deep);
+  ctx.restore();
 }
 
 /** Пара картинок: афиша в темноте и на свету. `scale` — CSS-пикселей в единице афиши */
@@ -181,7 +188,8 @@ export function posterPair(
   open: boolean,
   scale: number,
 ): { night: HTMLCanvasElement; lit: HTMLCanvasElement } {
-  const box = [-4, -4, POSTER.w + 8, POSTER.h + 8] as const;
+  // справа и снизу — место для тени
+  const box = [-4, -4, POSTER.w + 14, POSTER.h + 16] as const;
   // на маленькой афише перевод не прочесть: место остаётся звёздам
   const brief = scale < 0.62;
   const draw = (lit: boolean): HTMLCanvasElement =>

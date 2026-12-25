@@ -159,7 +159,18 @@ test('destroy() убирает за собой всё, и игру можно п
   await roundIsOn(page);
   expect(await aim(page)).toBe(true);
 
+  // за стеной с афишами сцена спит, но и спящую нужно убрать целиком
+  await page.click('#mount');
+  await menu(page);
+  await page.getByRole('button', { name: 'Залы' }).click();
+  await page.waitForTimeout(500);
+  await page.click('#destroy');
+  await page.waitForTimeout(600);
+  expect(await left()).toEqual(nothing);
+
   // поставить заново поверх старой и убрать, пока новая ещё грузится, — тоже без следов
+  await page.click('#mount');
+  await menu(page);
   await page.click('#mount');
   await page.waitForTimeout(350);
   await page.click('#destroy');
