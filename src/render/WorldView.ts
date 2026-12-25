@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { keys } from '../art/manifest';
+import { doorSize, sideDoorAt } from '../art/recipes/hall';
 import { soft } from '../art/soft';
 import type { Art, HallArt } from '../art/Workshop';
 import { balance } from '../config/balance';
@@ -48,7 +49,7 @@ export class WorldView {
   private readonly fall: Phaser.GameObjects.Image;
   private readonly hot: Phaser.GameObjects.Image;
   private readonly dim: Phaser.GameObjects.Image;
-  private readonly door: Phaser.GameObjects.Image | null = null;
+  private readonly door: Phaser.GameObjects.Image;
   private readonly dawn: Phaser.GameObjects.Image;
   private readonly plaque: Phaser.GameObjects.Image;
   private readonly plaqueGlow: Phaser.GameObjects.Image;
@@ -123,9 +124,12 @@ export class WorldView {
     const e = o.at(ptOf(hall.exit));
     const wall = hallArt.plan.wall;
     this.doorAt = o.landscape ? { x: wx(e.x + 0.5), y: wy(e.y) } : { x: wx(e.x), y: wy(e.y - 0.5) };
+    // порог: в портрете — на линии стены, в ландшафте — в нише за ней
+    const side = sideDoorAt(hallArt.plan);
+    const step = o.landscape ? { x: side.x * K, y: side.y * K } : this.doorAt;
     const plaqueAt = o.landscape
-      ? { x: this.doorAt.x + (hallArt.plan.doorDepth / 2 - 12) * K, y: this.doorAt.y - 84 * K }
-      : { x: this.doorAt.x, y: this.doorAt.y - (wall < 100 ? wall + 6 : wall - 19) * K };
+      ? { x: step.x, y: step.y - (doorSize(hallArt.plan).h + 28) * K }
+      : { x: step.x, y: step.y - (wall < 100 ? wall + 6 : wall - 19) * K };
     this.dawn = add(
       scene.add
         .image(this.doorAt.x, this.doorAt.y, soft.dawn)
@@ -137,10 +141,7 @@ export class WorldView {
     );
     this.dawn.setDisplaySize(UNIT * 2.6, UNIT * 3.1);
     if (o.landscape) this.dawn.setRotation(Math.PI / 2);
-    if (!o.landscape)
-      this.door = add(
-        art.image(scene, keys.door, this.doorAt.x, this.doorAt.y).setDepth(depth.door).setAlpha(0),
-      );
+    this.door = add(art.image(scene, keys.door, step.x, step.y).setDepth(depth.door).setAlpha(0));
     this.plaqueGlow = add(
       scene.add
         .image(plaqueAt.x, plaqueAt.y, soft.glow)
@@ -267,7 +268,7 @@ export class WorldView {
     this.anim.run(
       quiet ? 1 : 420,
       (u) => {
-        this.door?.setAlpha(Math.min(1, u * 1.4));
+        this.door.setAlpha(Math.min(1, u * 1.4));
         this.dawn.setAlpha(0.34 * u);
         this.plaqueGlow.setAlpha(0.7 * u);
         this.plaque.setScale(base * (1 + Math.sin(u * Math.PI) * (this.calm ? 0 : 0.22)));
@@ -303,7 +304,7 @@ export class WorldView {
       suns.forEach((s) => s.setAlpha(u));
     });
     for (const t of [...this.columns, ...this.cases]) this.paint(t, true);
-    this.door?.setDepth(depth.glow - 0.4);
+    this.door.setDepth(depth.glow - 0.4);
   }
 
   update(dt: number, state: GameState, beam: BeamView): void {

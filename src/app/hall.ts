@@ -5,7 +5,7 @@
  */
 import '../ui/fonts.css';
 import { palette } from '../config/palette';
-import type { LevelConfig } from '../config/levels';
+import type { HallId, LevelConfig } from '../config/levels';
 import { isLit } from '../core/beam';
 import type { DangerLevel } from '../core/events';
 import { cellAt, ptOf, type Hall } from '../core/hall';
@@ -13,7 +13,7 @@ import { beamInput } from '../core/state';
 import { Round } from '../game/Round';
 import { Stage } from './Stage';
 
-const config: LevelConfig = {
+const level: LevelConfig = {
   id: 99,
   hall: 'foyer',
   endless: false,
@@ -102,6 +102,9 @@ interface Showable {
 
 export async function showHall(box: HTMLElement, q: URLSearchParams): Promise<void> {
   await Promise.all(['400', '700', '900'].map((w) => document.fonts.load(`${w} 32px Rubik`, 'Aя')));
+  // контрасты должны держаться в каждом зале: у каждого свой оттенок ночи и свой пол
+  const id = (q.get('hall') ?? 'foyer') as HallId;
+  const config: LevelConfig = { ...level, hall: id };
   const w = box.clientWidth;
   const h = box.clientHeight;
   const landscape = w / h >= 1.2;
@@ -181,7 +184,7 @@ export async function showHall(box: HTMLElement, q: URLSearchParams): Promise<vo
       // контур — самые тёмные пиксели освещённой статуи
       const dark = [...lit.on].sort((x, y) => lum(x) - lum(y)).slice(0, Math.round(lit.on.length * 0.08));
       // пол в луче и тот же пол, когда фонарь погас: клетки, которых ничто не заслоняет и на боку
-      const cells = [cellAt(3, 5), cellAt(4, 3)].map((c) => scene.cellRect(c));
+      const cells = [cellAt(4, 6), cellAt(4, 5), cellAt(3, 5), cellAt(4, 3)].map((c) => scene.cellRect(c));
       const floor = async (): Promise<Rgb> => {
         await frames(3);
         const f = await shot();

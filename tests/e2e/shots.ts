@@ -169,7 +169,7 @@ const scenes: Record<string, () => Promise<void>> = {
       if (!(await aim(page))) break;
       await answer(page, true);
     }
-    await hurry(page, 0.9);
+    await hurry(page, 0.4);
     await page.waitForFunction(
       () => window.__statuen.round!.state.statues.some((s) => s.danger === 'danger'),
       null,

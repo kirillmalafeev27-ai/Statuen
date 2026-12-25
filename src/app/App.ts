@@ -521,7 +521,9 @@ export class App {
     this.open(() => {
       const { w, h } = this.box;
       const { landscape, compact } = this.layout;
-      const thing = landscape ? (compact ? 0.4 : 0.62) : compact ? 0.4 : 0.52;
+      // на просторном экране полка находок крупнее
+      const wide = Math.max(0.62, Math.min(1, (h - 420) / 330));
+      const thing = landscape ? (compact ? 0.4 : wide) : compact ? 0.4 : w >= 700 ? 0.86 : 0.52;
       const shelf = landscape ? 92 * thing + (compact ? 54 : 84) : (92 * thing + 30) * 2 + 60;
       const free = h - 28 - 52 - shelf - 56;
       const card = { w: POSTER.w + 8, h: POSTER.h + 8 };

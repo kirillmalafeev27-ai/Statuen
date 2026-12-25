@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { balance } from '../config/balance';
 import type { HallId } from '../config/levels';
-import { litPaint, palette } from '../config/palette';
+import { litPaint, nightPaint } from '../config/palette';
 import type { SfxLang } from '../i18n/sfx.de';
 import { ART, UNIT } from '../render/space';
 import {
@@ -127,7 +127,7 @@ export class Workshop {
     if (this.made.hall !== need.plan.hall || this.made.low !== low) {
       this.drop('hall');
       Object.assign(this.made, { hall: need.plan.hall, low });
-      await this.pack('hall', hallRecipes(need.plan.hall, need.plan.wall), (u) => onProgress(0.68 + u * 0.1));
+      await this.pack('hall', hallRecipes(need.plan), (u) => onProgress(0.68 + u * 0.1));
     }
     const id = JSON.stringify(need.plan);
     if (this.made.plan !== id) {
@@ -242,7 +242,7 @@ export class Workshop {
       const ctx = canvas.getContext('2d')!;
       ctx.scale(k, k);
       ctx.translate(-bounds.x, -bounds.y);
-      windows = drawHall(ctx, i ? litPaint(plan.hall) : palette.night, plan);
+      windows = drawHall(ctx, i ? litPaint(plan.hall) : nightPaint(plan.hall), plan);
       if (this.textures.exists(name)) this.textures.remove(name);
       this.textures.addCanvas(name, canvas);
       onProgress((i + 1) / 2);

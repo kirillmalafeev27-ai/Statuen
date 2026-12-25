@@ -65,7 +65,23 @@ export interface HallPlan {
 export const CUT = 14;
 /** стена ниже этого — сжатая: на невысоких экранах от неё остаются плинтус, полоска обоев и рамки */
 const LOW = 100;
-export const DOOR_W = 88;
+
+/** Проём выхода: ширина, высота и форма верха */
+export interface DoorSize {
+  w: number;
+  h: number;
+  arch: boolean;
+}
+/** В задней стене дверь широкая; на сжатой стене — прямая. Сбоку стоит узкая арка */
+export function doorSize({ door, wall }: Pick<HallPlan, 'door' | 'wall'>): DoorSize {
+  if (door.wall === 'right') return { w: 66, h: 128, arch: true };
+  return wall < LOW ? { w: 88, h: wall - 12, arch: false } : { w: 88, h: 122, arch: true };
+}
+/** Начало боковой двери: середина порога, от угла зала */
+export const sideDoorAt = (o: HallPlan): { x: number; y: number } => ({
+  x: o.cols * 100 + 4 + (o.doorDepth - 4) / 2,
+  y: o.door.at * 100 + 94,
+});
 
 export interface HallBounds {
   x: number;
@@ -368,8 +384,8 @@ function layout(o: HallPlan, rng: Rng): { item: WallItem; x: number }[] {
   const spans: [number, number][] =
     o.door.wall === 'top'
       ? [
-          [8, o.door.at * 100 + 50 - DOOR_W / 2 - 20],
-          [o.door.at * 100 + 50 + DOOR_W / 2 + 20, w - 8],
+          [8, o.door.at * 100 + 50 - doorSize(o).w / 2 - 20],
+          [o.door.at * 100 + 50 + doorSize(o).w / 2 + 20, w - 8],
         ]
       : [[8, w - 8]];
   const queue = low ? lowItems(rng) : itemsOf(o, rng);
@@ -537,13 +553,20 @@ function drawCut(ctx: Ctx, p: Paint, o: HallPlan): void {
   edge(`M-4 ${h + 4} L${w + 4} ${h + 4}`, 3);
 }
 
+/**
+ * Правая стена зала, который лежит на боку. Сама она видна только торцом, поэтому у выхода в ней ниша:
+ * кусок стены лицом к зрителю, а в нём арка с дверью.
+ */
 function drawSideDoorWall(ctx: Ctx, p: Paint, o: HallPlan, w: number, right: number, h: number): void {
-  const [a, b] = [o.door.at * 100 + 6, o.door.at * 100 + 94];
   const lit = p.ink !== null;
+  const door = doorSize(o);
+  const { x, y: base } = sideDoorAt(o);
+  const top = base - door.h - 34;
   for (const [y0, y1] of [
-    [0, a],
-    [b, h + o.front],
+    [0, Math.max(0, top)],
+    [base, h + o.front],
   ] as const) {
+    if (y1 - y0 < 2) continue;
     fill(ctx, box(w + 4, y0, right - 4, y1 - y0), p.cut);
     ctx.save();
     ctx.globalAlpha = lit ? 0.5 : 0.75;
@@ -552,38 +575,55 @@ function drawSideDoorWall(ctx: Ctx, p: Paint, o: HallPlan, w: number, right: num
     fill(ctx, box(w, y0, 8, Math.min(y1, h) - y0), p.corniceSide);
     ink(ctx, `M${w + 4} ${y0} L${w + 4} ${Math.min(y1, h)}`, p.cutEdge, { w: 3, off: [0, 0], taper: 1 });
   }
-  // проём: порог и косяки, за ним темно
-  fill(ctx, box(w, a, right, b - a), p.skirting);
-  fill(ctx, box(w, a, 12, b - a), p.wood);
-  for (const y of [a, b])
-    flatShape(ctx, box(w - 4, y - 7, right * 0.62, 13), {
-      fill: p.frame,
-      side: p.frameSide,
-      shade: 3,
-      ink: p.ink,
-      w: 2.2,
-    });
+  // стена ниши: те же обои, панели и плинтус, что и позади
+  const [nx, nw] = [w + 4, right - 4];
+  const niche = box(nx, top, nw, base - top);
+  fill(ctx, niche, p.wall);
+  inside(ctx, niche, () => {
+    for (let k = nx; k < nx + nw; k += 28) fill(ctx, box(k, top, 14, base - top), p.wallStripe);
+    fill(ctx, box(nx, base - 53, nw, 40), p.panel);
+    fill(ctx, box(nx, base - 57, nw, 5), p.cornice);
+    fill(ctx, box(nx, base - 13, nw, 13), p.skirting);
+    fill(ctx, box(nx, top, nw, 9), p.cornice);
+    fill(ctx, box(nx, top + 9, nw, 3), p.corniceSide);
+  });
+  ink(ctx, `M${nx} ${top} L${nx + nw} ${top}`, p.cutEdge, { w: 2.6, off: [0, 0], taper: 1 });
+  ink(ctx, `M${nx + nw - 1} ${top} L${nx + nw - 1} ${base}`, p.cutEdge, { w: 2.6, off: [0, 0], taper: 1 });
+  // коврик от порога в зал
+  const mat = polygon([w - 40, base - 42], [w + 6, base - 46], [w + 6, base + 3], [w - 40, base - 1]);
+  flatShape(ctx, mat, { fill: p.drape, side: p.drapeSide, shade: 4, ink: p.ink, w: 2 });
+  ctx.save();
+  ctx.translate(x, base);
+  drawDoor(ctx, p, door);
+  ctx.restore();
+  // ступенька
+  flatShape(ctx, box(nx - 6, base - 3, nw + 6, 9), {
+    fill: p.frame,
+    side: p.frameSide,
+    shade: 3,
+    ink: p.ink,
+    w: 2.2,
+  });
 }
 
 // ─────────────────────────── дверь выхода ───────────────────────────
 
-/** Закрытая дверь в задней стене, вместе с наличником. Начало — середина порога */
-export function drawDoor(ctx: Ctx, p: Paint, wall: number): void {
-  const low = wall < LOW;
-  const h = low ? wall - 12 : 122;
-  const w = DOOR_W;
-  const frame = low
-    ? box(-w / 2 - 7, -h - 6, w + 14, h + 6)
-    : `M${-w / 2 - 9} 0 L${-w / 2 - 9} ${-h * 0.72} C${-w / 2 - 9} ${-h * 1.12} ${w / 2 + 9} ${-h * 1.12} ${w / 2 + 9} ${-h * 0.72} L${w / 2 + 9} 0 Z`;
+/** Закрытая дверь вместе с наличником. Начало — середина порога */
+export function drawDoor(ctx: Ctx, p: Paint, size: DoorSize): void {
+  const { w, h, arch } = size;
+  const frame = arch
+    ? `M${-w / 2 - 9} 0 L${-w / 2 - 9} ${-h * 0.72} C${-w / 2 - 9} ${-h * 1.12} ${w / 2 + 9} ${-h * 1.12} ${w / 2 + 9} ${-h * 0.72} L${w / 2 + 9} 0 Z`
+    : box(-w / 2 - 7, -h - 6, w + 14, h + 6);
   flatShape(ctx, frame, { fill: p.frame, side: p.frameSide, shade: 6, ink: p.ink, w: 2.8 });
-  const hole = doorHole(wall);
+  const hole = doorHole(size);
   fill(ctx, hole, p.wood);
   inside(ctx, hole, () => {
     fill(ctx, box(0, -h, w, h), p.woodSide);
+    const wide = w / 2 - 14;
     for (const s of [-1, 1]) {
-      const leaf = (y: number, k: number): Poly[] => box(s > 0 ? 7 : -37, y, 30, k);
-      if (!low) ink(ctx, leaf(-h * 0.84, h * 0.44), p.ink ?? p.panelLine, { w: 2, off: [0, 0] });
-      ink(ctx, leaf(low ? -h + 8 : -h * 0.32, low ? h - 14 : h * 0.24), p.ink ?? p.panelLine, {
+      const leaf = (y: number, k: number): Poly[] => box(s > 0 ? 7 : -7 - wide, y, wide, k);
+      if (arch) ink(ctx, leaf(-h * 0.84, h * 0.44), p.ink ?? p.panelLine, { w: 2, off: [0, 0] });
+      ink(ctx, leaf(arch ? -h * 0.32 : -h + 8, arch ? h * 0.24 : h - 14), p.ink ?? p.panelLine, {
         w: 2,
         off: [0, 0],
       });
@@ -596,19 +636,15 @@ export function drawDoor(ctx: Ctx, p: Paint, wall: number): void {
   } else ink(ctx, `M0 0 L0 ${-h * 0.98}`, p.panelLine, { w: 2, off: [0, 0] });
 }
 
-export function doorHole(wall: number): Poly[] | string {
-  const w = DOOR_W;
-  if (wall < LOW) return box(-w / 2, -(wall - 12), w, wall - 12);
-  const h = 122;
-  return `M${-w / 2} 0 L${-w / 2} ${-h * 0.7} C${-w / 2} ${-h * 1.04} ${w / 2} ${-h * 1.04} ${w / 2} ${-h * 0.7} L${w / 2} 0 Z`;
-}
+const doorHole = ({ w, h, arch }: DoorSize): Poly[] | string =>
+  arch
+    ? `M${-w / 2} 0 L${-w / 2} ${-h * 0.7} C${-w / 2} ${-h * 1.04} ${w / 2} ${-h * 1.04} ${w / 2} ${-h * 0.7} L${w / 2} 0 Z`
+    : box(-w / 2, -h, w, h);
 
 /** Открытый выход: за порогом рассвет. Светится сам, поэтому одинаков в темноте и на свету */
-export function drawDoorOpen(ctx: Ctx, wall: number): void {
-  const low = wall < LOW;
-  const h = low ? wall - 12 : 122;
-  const w = DOOR_W;
-  const hole = doorHole(wall);
+export function drawDoorOpen(ctx: Ctx, size: DoorSize): void {
+  const { w, h, arch } = size;
+  const hole = doorHole(size);
   const [d0, d1, d2] = palette.dawn;
   const g = ctx.createLinearGradient(0, -h, 0, 0);
   g.addColorStop(0, d2);
@@ -619,7 +655,7 @@ export function drawDoorOpen(ctx: Ctx, wall: number): void {
     ctx.globalAlpha = 0.5;
     for (let i = -5; i <= 5; i++) fill(ctx, place('M-3 0 L-9 -150 L9 -150 L3 0 Z', 0, -h * 0.2, i * 0.3), d0);
     ctx.globalAlpha = 1;
-    fill(ctx, ellipse(0, -h * 0.2, h * 0.2), palette.beam.hot);
+    fill(ctx, ellipse(0, -h * 0.2, Math.min(h * 0.2, w * 0.3)), palette.beam.hot);
     // крыши и деревья
     fill(
       ctx,
@@ -632,8 +668,8 @@ export function drawDoorOpen(ctx: Ctx, wall: number): void {
         ctx,
         polygon(
           [(s * w) / 2, 2],
-          [(s * w) / 2 - s * 13, -7],
-          [(s * w) / 2 - s * 13, -h * (low ? 1 : 0.86)],
+          [(s * w) / 2 - s * 0.15 * w, -7],
+          [(s * w) / 2 - s * 0.15 * w, -h * (arch ? 0.86 : 1)],
           [(s * w) / 2, -h * 1.1],
         ),
         palette.hero.boot,
@@ -689,7 +725,7 @@ export function drawHall(ctx: Ctx, p: Paint, o: HallPlan): WindowPlace[] {
   if (o.door.wall === 'top') {
     ctx.save();
     ctx.translate(o.door.at * 100 + 50, 0);
-    drawDoor(ctx, p, o.wall);
+    drawDoor(ctx, p, doorSize(o));
     ctx.restore();
   }
   drawCut(ctx, p, o);

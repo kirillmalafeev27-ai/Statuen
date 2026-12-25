@@ -21,17 +21,21 @@ const LEAST = {
   lostToFloor: 5,
 } as const;
 
-for (const [name, viewport, deviceScaleFactor] of [
-  ['телефон', { width: 390, height: 700 }, 2],
-  ['ноутбук', { width: 1280, height: 720 }, 1],
-] as const)
-  test.describe(name, () => {
+/** Телефон и ноутбук — вестибюль; остальные залы — по одному разу: у каждого свой сумрак и свой пол */
+const VIEWS = [
+  ['foyer', 'телефон', { width: 390, height: 700 }, 2],
+  ['foyer', 'ноутбук', { width: 1280, height: 720 }, 1],
+  ...(['vases', 'knights', 'masks', 'stars', 'throne', 'depot'] as const).map(
+    (hall) => [hall, 'окно', { width: 960, height: 640 }, 1] as const,
+  ),
+] as const;
+
+for (const [hall, name, viewport, deviceScaleFactor] of VIEWS)
+  test.describe(`${hall}, ${name}`, () => {
     test.use({ viewport, deviceScaleFactor });
-    test('контрасты по настоящему кадру, картинка согласна с правилами, камень не дрожит', async ({
-      page,
-    }) => {
+    test('контрасты по настоящему кадру, картинка согласна с правилами', async ({ page }) => {
       const errors = watchErrors(page);
-      await page.goto('/?scene=hall');
+      await page.goto(`/?scene=hall&hall=${hall}`);
       await expect(page).toHaveTitle(/^ready/, { timeout: 60_000 });
 
       // светлые на картинке — ровно те, кто в луче по правилам

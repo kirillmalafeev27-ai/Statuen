@@ -493,6 +493,68 @@ export function litPaint(hall: HallId): Paint {
   return { ...lit, ...halls[hall] };
 }
 
+/** Сумрак в каждом зале свой: на сколько градусов сдвинут оттенок и во сколько раз он гуще */
+const dusk: Record<HallId, readonly [turn: number, dense: number]> = {
+  foyer: [0, 1],
+  vases: [-34, 0.9],
+  knights: [-20, 0.74],
+  masks: [36, 0.9],
+  stars: [-12, 1.2],
+  throne: [58, 0.7],
+  depot: [-62, 0.56],
+};
+const DUSKY = [
+  ['floorA', 'floorB', 'floorBrush', 'inlay', 'inlayLight', 'inlayAccent', 'border', 'borderMark'],
+  ['wall', 'wallStripe', 'wallMark', 'panel', 'panelLine', 'skirting', 'cornice', 'corniceSide', 'cutEdge'],
+  ['frame', 'frameSide', 'drape', 'drapeSide', 'gold', 'goldSide', 'wood', 'woodSide'],
+  ['column', 'columnSide', 'columnLight', 'columnMark'],
+  ['showcase', 'showcaseSide', 'showcaseBase', 'showcaseMark', 'glass', 'glassShine'],
+].flat() as (keyof Paint)[];
+
+/** Ночная краска зала. Меняется только оттенок: яркость та же, поэтому контрасты во всех залах одни */
+export function nightPaint(hall: HallId): Paint {
+  const [turn, dense] = dusk[hall];
+  if (!turn && dense === 1) return night;
+  const all = (list: readonly string[]): string[] => list.map((c) => shift(c, turn, dense));
+  const out: Record<string, unknown> = { ...night, art: all(night.art), exhibits: all(night.exhibits) };
+  for (const role of DUSKY) out[role] = shift(night[role] as string, turn, dense);
+  return out as unknown as Paint;
+}
+
+/** Повернуть оттенок, сохранив светлоту на глаз */
+function shift(c: string, turn: number, dense: number): string {
+  const n = hex(c);
+  const rgb = [n >> 16, (n >> 8) & 255, n & 255].map((v) => v / 255) as [number, number, number];
+  const light = (v: readonly number[]): number => 0.2126 * v[0]! + 0.7152 * v[1]! + 0.0722 * v[2]!;
+  const [hi, lo] = [Math.max(...rgb), Math.min(...rgb)];
+  const span = hi - lo;
+  if (!span) return c;
+  const [r, g, b] = rgb;
+  const sector = hi === r ? ((g - b) / span + 6) % 6 : hi === g ? (b - r) / span + 2 : (r - g) / span + 4;
+  const hue = (((sector * 60 + turn) % 360) + 360) % 360;
+  const chroma = span * dense;
+  const x = chroma * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const at = Math.floor(hue / 60);
+  const pure = (
+    [
+      [chroma, x, 0],
+      [x, chroma, 0],
+      [0, chroma, x],
+      [0, x, chroma],
+      [x, 0, chroma],
+      [chroma, 0, x],
+    ] as const
+  )[at]!;
+  const lift = light(rgb) - light(pure);
+  return `#${pure
+    .map((v) =>
+      Math.round(Math.max(0, Math.min(1, v + lift)) * 255)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+}
+
 /** '#rrggbb' → 0xrrggbb для Phaser */
 export const hex = (c: string): number => Number.parseInt(c.slice(1), 16);
 

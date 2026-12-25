@@ -1,4 +1,4 @@
-import { litPaint, mix, palette, type Paint } from '../config/palette';
+import { litPaint, mix, nightPaint, palette, type Paint } from '../config/palette';
 import type { HallId } from '../config/levels';
 import type { StatueKind } from '../core/hall';
 import { hallNames } from '../i18n/words.de';
@@ -59,9 +59,9 @@ function drawPoster(
   { lit, open, brief }: { lit: boolean; open: boolean; brief: boolean },
 ): void {
   const { w, h } = POSTER;
-  const p: Paint = lit ? litPaint(hall) : palette.night;
+  const p: Paint = lit ? litPaint(hall) : nightPaint(hall);
   const H = palette.halls[hall];
-  const n = palette.night;
+  const n = nightPaint(hall);
   const r = mulberry32(label.charCodeAt(0) * 131 + 5);
   const sheet = polygon([2, 3], [w - 3, 1], [w - 1, h - 3], [1, h - 1]);
   const back = lit ? H.poster : n.wall;

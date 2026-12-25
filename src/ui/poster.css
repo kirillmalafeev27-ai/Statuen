@@ -2815,6 +2815,30 @@
 .is-landscape .found__head {
   justify-content: center;
 }
+/* на большом экране полка растёт вместе с афишами */
+.is-landscape:not(.is-compact) .found {
+  --tag: clamp(32px, 4.5cqh, 46px);
+  width: min(100%, max(1100px, 76cqw));
+}
+.is-landscape:not(.is-compact) .found__name {
+  height: var(--tag);
+  font-size: clamp(11.5px, 1.6cqh, 16px);
+}
+.is-landscape:not(.is-compact) .found__name b {
+  font-size: clamp(13px, 1.9cqh, 19px);
+}
+.is-landscape:not(.is-compact) .found__plank {
+  bottom: calc(var(--tag) - 5px);
+}
+.is-landscape:not(.is-compact) .found__title {
+  font-size: clamp(19px, 2.7cqh, 28px);
+}
+.is-landscape:not(.is-compact) .found__note {
+  font-size: clamp(14px, 1.9cqh, 19px);
+}
+.is-landscape:not(.is-compact) .halls__head h2 {
+  font-size: clamp(27px, 4.1cqh, 44px);
+}
 .is-landscape .results__cards {
   flex-direction: row;
   align-items: center;

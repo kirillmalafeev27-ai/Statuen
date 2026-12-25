@@ -3,7 +3,7 @@
  * единицах рецепта; точка (0, 0) рецепта — точка привязки спрайта. Чтобы заменить процедурный арт
  * рисованным, достаточно положить PNG под тем же ключом.
  */
-import { palette, litPaint, alpha, type Paint } from '../config/palette';
+import { alpha, litPaint, nightPaint, palette, type Paint } from '../config/palette';
 import type { HallId } from '../config/levels';
 import {
   EXHIBIT_KINDS,
@@ -27,7 +27,15 @@ import {
   star,
   titleLetters,
 } from '../shared/retroKit';
-import { drawDawnWindow, drawDoorOpen, drawPlaque, DOOR_W, PLAQUE, windowSize } from './recipes/hall';
+import {
+  doorSize,
+  drawDawnWindow,
+  drawDoorOpen,
+  drawPlaque,
+  PLAQUE,
+  windowSize,
+  type HallPlan,
+} from './recipes/hall';
 import { Figure, type EyesAt } from './recipes/figure';
 import { drawColumn, drawPedestal, drawShowcase, drawSlab } from './recipes/furniture';
 import {
@@ -118,7 +126,7 @@ export type HeroPart =
   | `whole:${HeroPose}`;
 
 const paints = (hall: HallId): readonly [Shade, Paint][] => [
-  ['night', palette.night],
+  ['night', nightPaint(hall)],
   ['lit', litPaint(hall)],
 ];
 
@@ -173,8 +181,6 @@ export function baseRecipes(eyes: EyeMap): Recipe[] {
         });
     for (const pattern of PATTERN_KINDS)
       add(keys.pedestal(pattern, shade), [-52, -48, 104, 62], (ctx) => drawPedestal(ctx, p, pattern));
-    for (const e of EXHIBIT_KINDS)
-      add(keys.showcase(e, shade), [-48, -130, 96, 136], (ctx) => drawShowcase(ctx, p, e));
     add(keys.ring(shade), [-40, -22, 80, 44], (ctx) => drawRing(ctx, p));
     add(keys.crack(shade), [-36, -26, 74, 52], (ctx) =>
       drawCrack(ctx, shade === 'lit' ? palette.hero.ink : palette.night.pedestalMark),
@@ -286,7 +292,8 @@ export function baseRecipes(eyes: EyeMap): Recipe[] {
 }
 
 /** Мебель зала и слова: пекутся заново, когда меняется зал или язык */
-export function hallRecipes(hall: HallId, wall: number): Recipe[] {
+export function hallRecipes(plan: HallPlan): Recipe[] {
+  const { hall, wall } = plan;
   const out: Recipe[] = [];
   for (const [shade, p] of paints(hall)) {
     for (let v = 0; v < COLUMN_VARIANTS; v++)
@@ -301,12 +308,19 @@ export function hallRecipes(hall: HallId, wall: number): Recipe[] {
         box: [-48, -28, 96, 56],
         draw: (ctx) => drawSlab(ctx, p, pattern),
       });
+    for (const e of EXHIBIT_KINDS)
+      out.push({
+        name: keys.showcase(e, shade),
+        box: [-48, -130, 96, 136],
+        draw: (ctx) => drawShowcase(ctx, p, e),
+      });
   }
-  const h = Math.min(wall, 134) + 4;
+  const door = doorSize(plan);
+  const high = door.h * (door.arch ? 1.06 : 1) + 5;
   out.push({
     name: keys.door,
-    box: [-DOOR_W / 2 - 4, -h, DOOR_W + 8, h + 6],
-    draw: (ctx) => drawDoorOpen(ctx, wall),
+    box: [-door.w / 2 - 4, -high, door.w + 8, high + 6],
+    draw: (ctx) => drawDoorOpen(ctx, door),
   });
   const [w, tall] = windowSize(wall);
   out.push({

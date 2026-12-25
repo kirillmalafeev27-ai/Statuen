@@ -1,8 +1,9 @@
 /** Стенд арта: ?sheet=statues|hero|things|hall… Только для разработки, в сборку не входит */
+import { balance } from '../src/config/balance';
 import '@fontsource/rubik/400.css';
 import '@fontsource/rubik/700.css';
 import '@fontsource/rubik/900.css';
-import { litPaint, palette } from '../src/config/palette';
+import { litPaint, nightPaint, palette } from '../src/config/palette';
 import { EXHIBIT_KINDS, LOST_KINDS, PATTERN_KINDS, STATUE_KINDS, type StatueKind } from '../src/core/hall';
 import { drawColumn, drawPedestal, drawShowcase, drawSlab } from '../src/art/recipes/furniture';
 import {
@@ -247,16 +248,16 @@ function hall(): void {
     side: 30,
     front: 34,
     door: land ? { wall: 'right', at: 3 } : { wall: 'top', at: 4 },
-    doorDepth: 62,
+    doorDepth: balance.view.doorCells * 100,
     seed: Number(q.get('seed') ?? 1),
   }));
   const b = hallBounds(plans[0]!);
-  size((b.w + 20) * k * (q.has('one') ? 1 : 2) * plans.length, (b.h + 20) * k);
+  size((b.w + 20) * k * (q.has('one') || q.has('dark') ? 1 : 2) * plans.length, (b.h + 20) * k);
   ctx.scale(k, k);
   let x = 10;
   for (const plan of plans)
-    for (const p of [palette.night, litPaint(plan.hall)]) {
-      if (q.has('one') && p === palette.night) continue;
+    for (const [i, p] of [nightPaint(plan.hall), litPaint(plan.hall)].entries()) {
+      if (q.has(i ? 'dark' : 'one')) continue;
       ctx.save();
       ctx.translate(x - b.x, 10 - b.y);
       drawHall(ctx, p, plan);
