@@ -99,6 +99,19 @@ function carve(g: Glyph, size: number, lit: boolean): HTMLCanvasElement {
     hair: size * 0.012,
   });
 
+  const [ex, ey, gap] = EYES[g.ch] ?? NO_EYES;
+  const eyes = [(ex - 0.5) * g.w, base - ey * size] as const;
+  if (!lit) {
+    // глазницы вырублены в камне: без них белые глаза кажутся бликами
+    s.globalAlpha = 1;
+    for (const d of [-1, 1])
+      fill(
+        s,
+        ellipse(eyes[0] + (d * gap * size) / 2, eyes[1] - size * 0.004, size * 0.125, size * 0.088),
+        n.socket!,
+      );
+  }
+
   ctx.font = font;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
@@ -113,8 +126,7 @@ function carve(g: Glyph, size: number, lit: boolean): HTMLCanvasElement {
   ctx.drawImage(stone, 0, 0);
   ctx.restore();
 
-  const [ex, ey, gap] = EYES[g.ch] ?? NO_EYES;
-  ctx.translate((ex - 0.5) * g.w, base - ey * size);
+  ctx.translate(...eyes);
   if (!lit) {
     const k = size / 74;
     ctx.scale(k, k);

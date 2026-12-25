@@ -1,6 +1,6 @@
 /**
  * Снимки экранов для docs/screens и для глаз: `npx tsx tests/e2e/shots.ts <папка> <ширина>x<высота>[@dpr] <сцена…>`.
- * Нужен запущенный dev-сервер на порту 5180 (или PORT).
+ * Нужен запущенный dev-сервер на порту 5199 (или PORT).
  */
 import { chromium, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -29,7 +29,7 @@ const open = async (o: OpenOptions = {}): Promise<{ page: Page; shot: (name: str
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: Number(dpr),
-    baseURL: `http://localhost:${process.env.PORT ?? 5180}`,
+    baseURL: `http://localhost:${process.env.PORT ?? 5199}`,
     hasTouch: width < 600,
   });
   const page = await context.newPage();
@@ -48,6 +48,10 @@ const play = async (page: Page, level: number): Promise<void> => {
   await page.evaluate((id) => void window.__statuen.play(id), level);
   await page.waitForSelector('.intro');
 };
+
+/** Часы раунда бегут быстрее: ждать настоящую статую полминуты незачем */
+const hurry = (page: Page, unitSec: number): Promise<void> =>
+  page.evaluate((u) => window.__statuen.round!.patch((s) => ({ ...s, unitSec: u })), unitSec);
 
 const scenes: Record<string, () => Promise<void>> = {
   async menu() {
@@ -71,7 +75,7 @@ const scenes: Record<string, () => Promise<void>> = {
     const context = await browser.newContext({
       viewport: { width, height },
       deviceScaleFactor: Number(dpr),
-      baseURL: `http://localhost:${process.env.PORT ?? 5180}`,
+      baseURL: `http://localhost:${process.env.PORT ?? 5199}`,
     });
     const page = await context.newPage();
     await fakeServer(page, { ready: true, hold: true });
@@ -113,6 +117,7 @@ const scenes: Record<string, () => Promise<void>> = {
       if (!(await aim(page))) break;
       await answer(page, true);
     }
+    await hurry(page, 0.9);
     await page.waitForFunction(
       () => window.__statuen.round!.state.statues.some((s) => s.danger === 'danger'),
       null,
@@ -142,7 +147,7 @@ const scenes: Record<string, () => Promise<void>> = {
       await answer(page, true);
       await page.waitForTimeout(120);
     }
-    await page.waitForTimeout(1300);
+    await page.waitForTimeout(800);
     await shot('finale-won');
     await page.waitForSelector('.results', { timeout: 30_000 });
     await page.waitForTimeout(2600);
@@ -157,7 +162,8 @@ const scenes: Record<string, () => Promise<void>> = {
       await aim(page);
       await answer(page, true);
     }
-    await page.waitForFunction(() => window.__statuen.round!.over, null, { timeout: 90_000 });
+    await hurry(page, 0.5);
+    await page.waitForFunction(() => window.__statuen.round!.over, null, { timeout: 60_000 });
     await page.waitForTimeout(1300);
     await shot('finale-lost');
     await page.waitForSelector('.results', { timeout: 30_000 });

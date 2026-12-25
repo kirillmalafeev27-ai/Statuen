@@ -166,13 +166,16 @@ const looks = {
   /** ярлык темы */
   tag: look(U.card, { brush: U.promptDeep, brushA: 0.2, w: 1.7, rough: 2 }),
   tagOn: look(U.header, { brush: U.headerDeep, brushA: 0.4, w: 1.7, rough: 2 }),
-  shelf: look(palette.halls.knights.corniceSide, {
-    brush: palette.halls.foyer.skirting,
-    brushA: 0.4,
-    w: 2.2,
-    rough: 2,
+  shelf: look(U.plum, {
+    brush: mix(U.plum, palette.black, 0.4),
+    brushA: 0.5,
+    w: 2,
+    rough: 1.4,
     plate: { color: palette.page.deep, x: 2, y: 5 },
+    shine: mix(U.plum, palette.white, 0.45),
   }),
+  /** музейная табличка с названием */
+  label: look(U.prompt, { brush: U.promptDeep, brushA: 0.36, w: 1.5, rough: 1.6 }),
   groove: look(U.promptDeep, { brush: U.goldDeep, brushA: 0.3, ink: U.inkSoft, w: 1.5, rough: 1.4 }),
 } satisfies Record<string, Look>;
 

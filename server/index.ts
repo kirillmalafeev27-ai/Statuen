@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 import { QuizService, createQuizHandler, sendJson } from './api.ts';
 
 /**
- * Боевой сервер «Паровоза»: раздаёт собранную игру из dist/ и API вопросов. Собирается в
+ * Боевой сервер «Статуй»: раздаёт собранную игру из dist/ и API вопросов. Собирается в
  * dist-server/index.js (`npm run build`), запускается `npm start`. Порт — PORT (по умолчанию 3000);
  * слушаем все интерфейсы, иначе проверка здоровья платформы не достучится до контейнера.
  */
@@ -110,7 +110,7 @@ const server = createServer((req, res) => {
 server.listen(port, '0.0.0.0', () => {
   const status = service.status();
   console.log(
-    `Паровоз: http://0.0.0.0:${port} — генерация ${status.generationConfigured ? 'подключена' : 'без ключа (AITUNNEL_API_KEY)'}, озвучка ${status.ttsConfigured ? 'подключена' : 'без ключа'}`,
+    `Статуи: http://0.0.0.0:${port} — генерация ${status.generationConfigured ? 'подключена' : 'без ключа (AITUNNEL_API_KEY)'}, озвучка ${status.ttsConfigured ? 'подключена' : 'без ключа'}`,
   );
 });
 

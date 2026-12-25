@@ -27,7 +27,7 @@ import {
   star,
   titleLetters,
 } from '../shared/retroKit';
-import { drawDoorOpen, drawPlaque, DOOR_W, PLAQUE } from './recipes/hall';
+import { drawDawnWindow, drawDoorOpen, drawPlaque, DOOR_W, PLAQUE, windowSize } from './recipes/hall';
 import { Figure, type EyesAt } from './recipes/figure';
 import { drawColumn, drawPedestal, drawShowcase, drawSlab } from './recipes/furniture';
 import {
@@ -93,6 +93,7 @@ export const keys = {
   lock: (shade: Shade): string => `lock:${shade}`,
   digit: (n: number): string => `digit:${Math.min(20, n)}`,
   door: 'door:open',
+  dawnWindow: 'window:dawn',
   plaque: (on: boolean): string => `plaque:${on ? 'on' : 'off'}`,
   hero: (part: HeroPart, coat: HeroCoat): string => `hero:${part}:${coat}`,
   word: (word: Sfx): string => `word:${word}`,
@@ -306,6 +307,12 @@ export function hallRecipes(hall: HallId, wall: number): Recipe[] {
     name: keys.door,
     box: [-DOOR_W / 2 - 4, -h, DOOR_W + 8, h + 6],
     draw: (ctx) => drawDoorOpen(ctx, wall),
+  });
+  const [w, tall] = windowSize(wall);
+  out.push({
+    name: keys.dawnWindow,
+    box: [-w / 2 - 14, -tall / 2 - 20, w + 28, tall + 36],
+    draw: (ctx) => drawDawnWindow(ctx, litPaint(hall), wall),
   });
   return out;
 }

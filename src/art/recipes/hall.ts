@@ -83,10 +83,18 @@ export function hallBounds(o: HallPlan): HallBounds {
   };
 }
 
-/** Окна: под ними лунный свет ложится на пол */
+/** Окна: под ними лунный свет ложится на пол, а в финале за ними встаёт солнце */
 export interface WindowPlace {
   x: number;
+  y: number;
   w: number;
+}
+const WINDOW = { tall: [62, 98], low: [48, 30] } as const;
+export const windowSize = (wall: number): readonly [number, number] =>
+  wall < LOW ? WINDOW.low : WINDOW.tall;
+/** То же окно утром: в финале ложится поверх ночного */
+export function drawDawnWindow(ctx: Ctx, p: Paint, wall: number): void {
+  windowItem(...windowSize(wall), 'dawn').draw(ctx, p, mulberry32(3));
 }
 
 // ─────────────────────────── пол ───────────────────────────
@@ -255,8 +263,8 @@ function wallpaper(
 }
 
 function itemsOf(o: HallPlan, rng: Rng): WallItem[] {
-  const tall = windowItem(62, 98, true);
-  const city = windowItem(62, 98, false);
+  const tall = windowItem(...WINDOW.tall, 'moon');
+  const city = windowItem(...WINDOW.tall, 'city');
   const pic = (w: number, h: number, name?: string, kind?: 'rect' | 'oval' | 'arch'): WallItem =>
     picture(w, h, name, kind);
   const flip = rng() > 0.5;
@@ -348,7 +356,7 @@ function lowItems(rng: Rng): WallItem[] {
   const names = ['shapes', 'hills', 'fields', 'boomer', 'boat', 'fish', 'cat'];
   return Array.from({ length: 12 }, (_, i) =>
     i % 3 === 1
-      ? windowItem(48, 30, false)
+      ? windowItem(...WINDOW.low, 'city')
       : picture(30 + rng() * 14, 24, names[Math.floor(rng() * names.length)]!),
   );
 }
@@ -435,7 +443,7 @@ function drawBackWall(ctx: Ctx, p: Paint, o: HallPlan, rng: Rng): WindowPlace[] 
     ctx.translate(x, item.floor ? -item.h / 2 - 2 : hang);
     item.draw(ctx, p, rng);
     ctx.restore();
-    if (item.window) windows.push({ x, w: item.w });
+    if (item.window) windows.push({ x, y: hang, w: item.w });
   }
   // занавес в углах
   if (!low)

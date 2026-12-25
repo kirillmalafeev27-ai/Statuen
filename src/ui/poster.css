@@ -3,6 +3,7 @@
  * рисует paper.ts, здесь — места, шрифты и движение. Цвета приходят из палитры переменными (theme.ts).
  */
 .statuen {
+  container-type: size;
   --gap: 10px;
   --spring: cubic-bezier(0.25, 1.5, 0.45, 1);
   position: absolute;
@@ -1297,7 +1298,7 @@
 /* бюро находок: полка с вещами */
 .found {
   flex: none;
-  width: min(100%, 940px);
+  width: min(100%, 1100px);
   padding: 0 calc(env(safe-area-inset-left) + 16px) 6px;
 }
 .found__head {
@@ -1330,14 +1331,14 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
 }
-/* вещи стоят на полочке, а подписи — на её торце, как ценники */
+/* вещи стоят на полочке, а под каждой — музейная табличка */
 .found__plank {
   position: absolute;
   left: -7px;
   right: -7px;
-  bottom: 0;
+  bottom: 27px;
   z-index: -1;
-  height: 30px;
+  height: 13px;
 }
 .found__thing {
   display: flex;
@@ -1349,7 +1350,6 @@
   position: relative;
   display: grid;
   place-items: center;
-  margin-bottom: -1px;
 }
 .found__what {
   position: absolute;
@@ -1366,16 +1366,30 @@
 .found__name {
   display: grid;
   align-content: center;
-  height: 30px;
-  color: var(--pageDeep);
+  height: 32px;
+  margin-top: 5px;
+  padding: 0 6px 1px;
+  color: var(--inkSoft);
   font-size: 11.5px;
   line-height: 1.08;
   text-align: center;
   white-space: nowrap;
 }
 .found__name b {
-  font-size: 13px;
+  color: var(--ink);
+  font-size: clamp(11px, 3.2cqw, 13px);
   font-weight: 700;
+}
+.found__name i {
+  font-style: normal;
+}
+.statuen:not(.is-landscape) .found__name i {
+  display: block;
+  color: var(--inkSoft);
+  font-size: 11px;
+}
+.statuen:not(.is-landscape) .found__name > span {
+  display: none;
 }
 
 /* ── титр зала ── */
@@ -1708,16 +1722,20 @@
 /* ── итоги ── */
 .results {
   justify-content: center;
-  gap: 16px;
+  gap: clamp(8px, 1.7cqh, 17px);
   overflow: hidden auto;
+  scrollbar-width: none;
 }
 .results__cards {
   display: flex;
   flex: none;
   flex-direction: column;
   align-items: center;
-  gap: 17px;
+  gap: clamp(8px, 1.7cqh, 17px);
   width: min(100%, 380px);
+}
+.results > .result__title {
+  flex: none;
   margin-top: auto;
 }
 .results__buttons {
@@ -1754,7 +1772,7 @@
 .photo {
   display: grid;
   justify-items: center;
-  width: min(100%, 322px);
+  width: min(100%, 36cqh, 322px);
   padding: 9px 9px 8px;
   color: var(--ink);
   rotate: -1.8deg;
@@ -1802,7 +1820,7 @@
   font-weight: 700;
 }
 .result--seen {
-  padding: 15px 18px 16px;
+  padding: 15px 18px 15px;
   color: var(--ink);
   rotate: 0.7deg;
   --from: -5deg;
@@ -1845,7 +1863,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
-  margin-bottom: 9px;
+  margin-bottom: 7px;
 }
 .goal {
   display: flex;
@@ -1894,12 +1912,12 @@
   display: grid;
   flex: none;
   justify-items: center;
-  gap: 8px;
+  gap: 5px;
 }
 .results__line {
-  padding: 5px 22px 6px;
+  padding: 4px 20px 5px;
   color: var(--card);
-  font-size: 16.5px;
+  font-size: 15.5px;
   font-weight: 700;
   text-align: center;
   rotate: -1deg;
@@ -1910,14 +1928,13 @@
 .results__buttons {
   display: flex;
   flex: none;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 15px;
+  gap: 13px;
   padding-bottom: 6px;
 }
 .results__buttons .btn > .cut__face {
-  padding: 0 20px;
+  padding: 0 17px;
 }
 
 /* ── выбор вопросов: стена с картинами ── */
@@ -2554,19 +2571,45 @@
   min-height: 48px;
 }
 .is-compact .results {
-  gap: 13px;
+  gap: 9px;
 }
 .is-compact .results__cards {
-  gap: 13px;
+  gap: 10px;
+}
+.is-compact .result__title {
+  font-size: 22px;
 }
 .is-compact .result--photo {
-  gap: 7px;
+  gap: 6px;
 }
 .is-compact .photo {
-  width: min(100%, 236px);
+  width: min(100%, 210px);
+  padding: 7px 7px 5px;
+}
+.is-compact .photo__caption {
+  margin-top: 3px;
+  font-size: 15px;
+}
+.is-compact .result--seen {
+  padding: 11px 16px 11px;
 }
 .is-compact .result--stats {
-  padding: 14px 18px 15px;
+  padding: 13px 18px 14px;
+}
+.is-compact .stats {
+  gap: 2px 18px;
+  font-size: 13px;
+}
+.is-compact .results__line {
+  padding: 2px 18px 3px;
+  font-size: 14px;
+}
+.is-compact .results__buttons {
+  gap: 9px;
+}
+.is-compact .results__buttons .btn > .cut__face {
+  min-height: 46px;
+  padding: 0 14px;
 }
 .is-compact .topics__card {
   gap: 10px;
@@ -2679,8 +2722,8 @@
 .is-landscape .halls__rail {
   flex: 0 0 auto;
   justify-content: safe center;
-  gap: 22px;
-  padding: 26px 20px 20px;
+  gap: 13px;
+  padding: 26px 14px 20px;
 }
 .is-landscape .found__boards {
   grid-template-columns: 1fr 1fr;
@@ -2716,7 +2759,10 @@
   flex: 0 1 370px;
 }
 .is-landscape .results {
-  gap: 26px;
+  gap: clamp(8px, 3.4cqh, 30px);
+}
+.is-landscape .result__title {
+  font-size: clamp(24px, 6cqh, 46px);
 }
 .is-landscape .results__buttons {
   gap: 22px;
@@ -2785,14 +2831,21 @@
   padding-bottom: 4px;
 }
 .is-landscape.is-compact .halls__rail {
+  gap: 10px;
   padding: 22px 14px 10px;
 }
+.is-landscape.is-compact .poster__best {
+  font-size: 11.5px;
+}
+.is-landscape.is-compact .poster__foot {
+  gap: 5px;
+}
 .is-landscape.is-compact .found__plank {
-  height: 10px;
+  bottom: 0;
+  height: 9px;
 }
 .is-landscape.is-compact .found__name {
-  height: 10px;
-  font-size: 0;
+  display: none;
 }
 .is-landscape.is-compact .pause__buttons {
   grid-template-columns: 1fr 1fr;

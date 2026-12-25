@@ -127,6 +127,8 @@ export class GameScene extends Phaser.Scene {
   private quakeT = 0;
   private darkT = 0;
   private focus = { x: 0, y: 0, k: 0 };
+  /** финал: панели ушли, и зал выезжает на середину экрана, 0 … 1 */
+  private centered = 0;
   private dragging = false;
   frozen = false;
   /** где на канве лежат места ключей и находки в плашке */
@@ -171,6 +173,7 @@ export class GameScene extends Phaser.Scene {
     this.world = undefined;
     this.children.removeAll(true);
     this.focus.k = 0;
+    this.centered = 0;
     this.quake = 0;
     this.darkT = 0;
     this.dragging = false;
@@ -295,7 +298,13 @@ export class GameScene extends Phaser.Scene {
       x: mid.x + (f.x - mid.x) * Math.min(1, f.k * 3),
       y: mid.y + (f.y - mid.y) * Math.min(1, f.k * 3),
     };
-    const box = menu ? { x: 0, y: 0, w, h } : field;
+    const c = menu ? 1 : this.centered;
+    const box = {
+      x: field.x * (1 - c),
+      y: field.y * (1 - c),
+      w: field.w + (w - field.w) * c,
+      h: field.h + (h - field.h) * c,
+    };
     let x = at.x + ((w / 2 - (box.x + box.w / 2)) * dpr) / zoom;
     let y = at.y + ((h / 2 - (box.y + box.h / 2)) * dpr) / zoom;
     const vw = (w * dpr) / zoom;
@@ -513,18 +522,20 @@ export class GameScene extends Phaser.Scene {
       this.proxy.play('birds', { delay: 0.35 });
       this.shake(3);
       const at = this.o.landscape
-        ? { x: door.x - UNIT * 0.34, y: door.y + UNIT * 0.44 }
+        ? { x: door.x - UNIT * 0.8, y: door.y + UNIT * 0.5 }
         : { x: door.x, y: door.y + UNIT * 0.34 };
       this.hero.win(at);
       this.world!.morning();
+      anim.run(balance.anim.morningMs * 1.6, (u) => this.atmosphere.morning(u));
       this.statues.forEach((s) => s.innocent());
       const wearer = this.statues[(state.hall.seed >>> 3) % this.statues.length]!;
-      const cap = this.art.image(this, keys.hero('cap:front', 'color'));
+      // сначала светлый кант, поверх него сама фуражка
       const rim = this.art.image(this, keys.hero('cap:front', 'rim'));
+      const cap = this.art.image(this, keys.hero('cap:front', 'color'));
       const h = wearer.head;
       for (const g of [rim, cap])
         g.setPosition(h.x, h.y + 26 * K)
-          .setDepth(byBase(wearer.at.y, 0.05))
+          .setDepth(wearer.body.depth + 0.01)
           .setRotation(0.12);
       this.particles.confetti(at.x, at.y - UNIT);
       this.juice.say(
@@ -561,12 +572,18 @@ export class GameScene extends Phaser.Scene {
     if (!this.look.calm) this.zoomTo({ x: f.x, y: f.y - UNIT * 0.4 }, 0.12, 900);
   }
 
+  /** Камера в финале: зал выезжает на середину и чуть приближается к `at` */
   private zoomTo(at: Spot, k: number, ms: number): void {
     this.focus = { ...at, k: 0 };
-    this.anim.run(ms, (u) => {
-      this.focus.k = k * u;
-      this.place();
-    });
+    this.anim.run(
+      ms,
+      (u) => {
+        this.focus.k = k * u;
+        this.centered = u;
+        this.place();
+      },
+      { ease: ease.inOut },
+    );
   }
 
   /**
@@ -578,7 +595,9 @@ export class GameScene extends Phaser.Scene {
     const at = this.heroRect();
     const width = Math.min(w, h * aspect, this.cellPx * 5.4);
     const height = width / aspect;
-    const x = Math.min(w - width, Math.max(0, at.x + at.w / 2 - width / 2));
+    // в широком зале дверь справа: в кадре нужнее зал, чем темнота за стеной
+    const aside = this.o.landscape && this.round?.state.status === 'won' ? 0.7 : 0.5;
+    const x = Math.min(w - width, Math.max(0, at.x + at.w / 2 - width * aside));
     const y = Math.min(h - height, Math.max(0, at.y + at.h * 0.6 - height * 0.56));
     return new Promise((done) => {
       const late = setTimeout(() => done(null), 700);

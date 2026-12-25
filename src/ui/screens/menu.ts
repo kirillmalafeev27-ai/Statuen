@@ -113,12 +113,17 @@ function lostAndFound(found: ReadonlySet<LostKind>, scale: number): HTMLElement 
         attrs: { 'aria-label': have ? `${name.de}, ${name.ru}` : f.missing },
       },
       el('span', { class: 'found__art' }, art, have ? null : el('span', { class: 'found__what', text: '?' })),
-      el(
-        'span',
-        { class: 'found__name' },
-        have && el('b', { text: name.de, attrs: { lang: 'de' } }),
-        have && el('span', { text: name.ru }),
-      ),
+      have ? label(name.de, name.ru) : el('span', { class: 'found__name' }),
+    );
+  };
+  /** Табличка: артикль отдельно — на узком экране он встаёт над словом */
+  const label = (de: string, ruName: string): HTMLElement => {
+    const [article = '', noun = ''] = de.split(' ');
+    return el(
+      'span',
+      { class: 'found__name', paper: 'label' },
+      el('b', { attrs: { lang: 'de' } }, el('i', { text: article }), ` ${noun}`),
+      el('span', { text: ruName }),
     );
   };
   // вещи стоят на двух полочках; в ширину полочки встают в один ряд
@@ -171,7 +176,7 @@ export function hallsScreen(
           ? el(
               'span',
               { class: 'poster__foot' },
-              starRow(c.stars, Math.max(18, 27 * o.scale)),
+              starRow(c.stars, Math.max(15, 27 * o.scale)),
               c.best ? el('span', { class: 'poster__best', text: c.best }) : null,
             )
           : el('span', { class: 'poster__lock' }, icon('lock')),

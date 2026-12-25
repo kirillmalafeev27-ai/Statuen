@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import type { DevTools } from '../../src/app/debug';
+import type { LessonId } from '../../src/app/progress';
 import type { QuizConfig } from '../../src/shared/questions/topics';
 import type { Question } from '../../src/shared/questions/types';
 
@@ -8,7 +9,7 @@ declare global {
   interface Window extends DevTools {}
 }
 
-export const ALL_LESSONS = ['start', 'step', 'yellow', 'both', 'lamp', 'column', 'guard', 'lost'];
+export const ALL_LESSONS: LessonId[] = ['start', 'step', 'yellow', 'both', 'lamp', 'column', 'guard', 'lost'];
 
 export interface OpenOptions {
   level?: number;

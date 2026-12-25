@@ -3,7 +3,7 @@
  * Все картины собственные: круги, треугольники, маски, бумеранги, пара зверей. Копий известных работ нет.
  * Начало координат — середина вещи, единицы — 100 на клетку.
  */
-import type { Paint } from '../../config/palette';
+import { palette, type Paint } from '../../config/palette';
 import type { ExhibitKind } from '../../core/hall';
 import {
   boomerang,
@@ -284,8 +284,9 @@ export function picture(w: number, h: number, name?: string, kind: FrameKind = '
 
 // ─────────────────────────── окна ───────────────────────────
 
-/** Высокое арочное окно: за ним ночь, луна и ветка */
-export function windowItem(w: number, h: number, moon: boolean): WallItem {
+/** Высокое арочное окно: за ним ночь — с луной или с городом — и ветка. `dawn` — то же окно утром */
+export function windowItem(w: number, h: number, view: 'moon' | 'city' | 'dawn'): WallItem {
+  const day = view === 'dawn';
   return {
     w: w + 16,
     h: h + 12,
@@ -296,51 +297,55 @@ export function windowItem(w: number, h: number, moon: boolean): WallItem {
       put(ctx, p, arch(7), p.frame, p.frameSide, { shade: 5, w: 2.4 });
       const glass = arch(0);
       const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
-      g.addColorStop(0, p.sky);
-      g.addColorStop(1, p.skyLow);
+      const [low, mid, high] = palette.dawn;
+      g.addColorStop(0, day ? high : p.sky);
+      if (day) g.addColorStop(0.55, mid);
+      g.addColorStop(1, day ? low : p.skyLow);
       fill(ctx, glass, g);
-      inside(ctx, glass, () => {
-        for (let i = 0; i < 9; i++)
-          fill(
-            ctx,
-            place(star(1.4 + rng() * 1.5, 4, 0.35), (rng() - 0.5) * w * 0.86, -h * 0.4 + rng() * h * 0.62),
-            p.skyLight,
-          );
-        if (moon) {
-          const [mx, my, r] = [w * 0.1, -h * 0.17, w * 0.2];
-          ctx.globalAlpha = 0.22;
-          fill(ctx, ellipse(mx, my, r * 1.75), p.skyLight);
-          ctx.globalAlpha = 1;
-          fill(ctx, ellipse(mx, my, r), p.skyLight);
-          fill(ctx, ellipse(mx - r * 0.3, my - r * 0.2, r * 0.22), p.skyLow);
-          fill(ctx, ellipse(mx + r * 0.34, my + r * 0.3, r * 0.15), p.skyLow);
-        } else {
-          // силуэт города
-          for (let x = -w / 2; x < w / 2; x += 9) {
-            const k = 8 + rng() * 22;
-            fill(ctx, box(x, h / 2 - k, 8, k + 4), p.sky);
-            if (rng() > 0.5) fill(ctx, box(x + 2.4, h / 2 - k + 4, 2, 2.6), p.skyLight);
+      if (day) inside(ctx, glass, () => drawSunrise(ctx, w, h));
+      else
+        inside(ctx, glass, () => {
+          for (let i = 0; i < 9; i++)
+            fill(
+              ctx,
+              place(star(1.4 + rng() * 1.5, 4, 0.35), (rng() - 0.5) * w * 0.86, -h * 0.4 + rng() * h * 0.62),
+              p.skyLight,
+            );
+          if (view === 'moon') {
+            const [mx, my, r] = [w * 0.1, -h * 0.17, w * 0.2];
+            ctx.globalAlpha = 0.22;
+            fill(ctx, ellipse(mx, my, r * 1.75), p.skyLight);
+            ctx.globalAlpha = 1;
+            fill(ctx, ellipse(mx, my, r), p.skyLight);
+            fill(ctx, ellipse(mx - r * 0.3, my - r * 0.2, r * 0.22), p.skyLow);
+            fill(ctx, ellipse(mx + r * 0.34, my + r * 0.3, r * 0.15), p.skyLow);
+          } else {
+            // силуэт города
+            for (let x = -w / 2; x < w / 2; x += 9) {
+              const k = 8 + rng() * 22;
+              fill(ctx, box(x, h / 2 - k, 8, k + 4), p.sky);
+              if (rng() > 0.5) fill(ctx, box(x + 2.4, h / 2 - k + 4, 2, 2.6), p.skyLight);
+            }
           }
-        }
-        // ветка
-        ink(
-          ctx,
-          `M${-w * 0.6} ${h * 0.34} C${-w * 0.3} ${h * 0.2} ${-w * 0.16} ${h * 0.24} ${w * 0.08} ${h * 0.1}`,
-          p.sky,
-          { w: 2.6, off: [0, 0] },
-        );
-        for (let i = 0; i < 6; i++)
-          fill(
+          // ветка
+          ink(
             ctx,
-            place(
-              ellipse(0, 0, 4.6, 2),
-              -w * 0.36 + i * w * 0.085,
-              h * (0.24 - i * 0.02) + (i % 2 ? 5 : -5),
-              i % 2 ? 0.7 : -0.8,
-            ),
+            `M${-w * 0.6} ${h * 0.34} C${-w * 0.3} ${h * 0.2} ${-w * 0.16} ${h * 0.24} ${w * 0.08} ${h * 0.1}`,
             p.sky,
+            { w: 2.6, off: [0, 0] },
           );
-      });
+          for (let i = 0; i < 6; i++)
+            fill(
+              ctx,
+              place(
+                ellipse(0, 0, 4.6, 2),
+                -w * 0.36 + i * w * 0.085,
+                h * (0.24 - i * 0.02) + (i % 2 ? 5 : -5),
+                i % 2 ? 0.7 : -0.8,
+              ),
+              p.sky,
+            );
+        });
       // переплёт
       ink(
         ctx,
@@ -364,6 +369,35 @@ export function windowItem(w: number, h: number, moon: boolean): WallItem {
       );
     },
   };
+}
+
+/** Солнце над крышами: лучи веером, птицы галочками */
+function drawSunrise(ctx: Ctx, w: number, h: number): void {
+  const [x, y] = [w * 0.12, h * 0.2];
+  ctx.globalAlpha = 0.5;
+  for (let i = -5; i <= 5; i++)
+    fill(ctx, place('M-2 0 L-7 -130 L7 -130 L2 0 Z', x, y, i * 0.3 + 0.08), palette.dawn[0]);
+  ctx.globalAlpha = 1;
+  fill(ctx, ellipse(x, y, h * 0.17), palette.beam.hot);
+  for (const [bx, by, k] of [
+    [-0.24, -0.22, 1],
+    [-0.02, -0.3, 0.75],
+    [0.26, -0.24, 0.6],
+  ] as const)
+    ink(ctx, place(`M-7 -3 Q-3 -6 0 0 Q3 -6 7 -3`, bx * w, by * h, 0, k), palette.hero.coatSide, {
+      w: 2.2,
+      off: [0, 0],
+    });
+  const roofs = [0.2, 0.12, 0.26, 0.15, 0.22, 0.1, 0.18];
+  roofs.forEach((k, i) => {
+    const [x0, q] = [-w / 2 + (i * w) / roofs.length, w / roofs.length + 0.6];
+    const top = h / 2 - k * h;
+    fill(
+      ctx,
+      polygon([x0, h / 2], [x0, top + 4], [x0 + q / 2, top - 3], [x0 + q, top + 4], [x0 + q, h / 2]),
+      palette.hero.coatSide,
+    );
+  });
 }
 
 // ─────────────────────────── особые вещи залов ───────────────────────────

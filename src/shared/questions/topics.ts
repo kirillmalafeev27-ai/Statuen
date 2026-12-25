@@ -124,23 +124,27 @@ export const BASE_LEXICAL_TOPICS: readonly string[] = [
 ];
 
 /**
- * Дополнительные лексические темы. Первые — из мира этой игры: железная дорога, игрушки, дерево,
- * Рождество; за ними — темы шире повседневности, для уровней повыше. Генератору тема уходит как
+ * Дополнительные лексические темы. Первые — из мира этой игры: музей, ночь, рыцари, сыщики и
+ * привидения; за ними — темы шире повседневности, для уровней повыше. Генератору тема уходит как
  * есть («WORTSCHATZTHEMA: …»): правила грамматики от неё не зависят, поэтому серверу новых правил
  * не нужно.
  */
 export const EXTRA_LEXICAL_TOPICS: readonly string[] = [
-  'Eisenbahn und Bahnhof',
+  'Kunst und Museum',
+  'Nacht und Schlaf',
+  'Burgen und Ritter',
+  'Geschichte',
+  'Krimi und Detektive',
+  'Geister und Gruselgeschichten',
+  'Märchen und Sagen',
+  'Musik',
+  'Film und Fernsehen',
   'Spielzeug und Spiele',
-  'Holz und Handwerk',
+  'Eisenbahn und Bahnhof',
   'Weihnachten und Winter',
   'Dorf und Bauernhof',
-  'Märchen und Sagen',
   'Tiere',
   'Sport',
-  'Musik',
-  'Kunst und Museum',
-  'Film und Fernsehen',
   'Restaurant und Café',
   'Arzt und Krankenhaus',
   'Haushalt',
@@ -152,7 +156,6 @@ export const EXTRA_LEXICAL_TOPICS: readonly string[] = [
   'Geld und Bank',
   'Post und Briefe',
   'Länder und Kulturen',
-  'Geschichte',
   'Wissenschaft und Forschung',
   'Politik und Gesellschaft',
 ];

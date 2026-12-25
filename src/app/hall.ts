@@ -91,6 +91,11 @@ const mean = (list: readonly Rgb[]): Rgb => {
 };
 const fromHex = (c: string): Rgb => [1, 3, 5].map((i) => Number.parseInt(c.slice(i, i + 2), 16)) as Rgb;
 
+const differs = (a: ImageData, b: ImageData, i: number): number =>
+  Math.abs(a.data[i]! - b.data[i]!) +
+  Math.abs(a.data[i + 1]! - b.data[i + 1]!) +
+  Math.abs(a.data[i + 2]! - b.data[i + 2]!);
+
 interface Showable {
   setVisible: (on: boolean) => unknown;
 }
@@ -106,7 +111,9 @@ export async function showHall(box: HTMLElement, q: URLSearchParams): Promise<vo
     q.has('low'),
   );
   const { scene } = stage;
-  scene.look = { calm: true, low: false, hints: false };
+  // `live` — всё движется, как в игре: пыль, дымка, фонарь садится
+  const live = q.has('live');
+  scene.look = { calm: !live, low: false, hints: false };
   await stage.bake(config, hall, { menu: false, low: q.has('low'), words: 'de' });
   const round = new Round(config, hall, { tMedSec: 5, accuracy: 0.8 });
   round.act({ type: 'AIM_DIR', angle: -Math.PI / 2 });
@@ -115,6 +122,7 @@ export async function showHall(box: HTMLElement, q: URLSearchParams): Promise<vo
     statues: s.statues.map((st) => ({ ...st, danger: EYES[st.id] ?? 'calm', reach: 3 })),
   }));
   scene.showRound(round);
+  if (live) round.start();
 
   const shot = async (): Promise<ImageData> => {
     const image = await scene.picture();
@@ -146,10 +154,7 @@ export async function showHall(box: HTMLElement, q: URLSearchParams): Promise<vo
     show(true);
     const list: { i: number; d: number }[] = [];
     for (let i = 0; i < a.data.length; i += 4) {
-      const d =
-        Math.abs(a.data[i]! - b.data[i]!) +
-        Math.abs(a.data[i + 1]! - b.data[i + 1]!) +
-        Math.abs(a.data[i + 2]! - b.data[i + 2]!);
+      const d = differs(a, b, i);
       if (d > 40) list.push({ i, d });
     }
     list.sort((x, y) => y.d - x.d);
@@ -157,32 +162,26 @@ export async function showHall(box: HTMLElement, q: URLSearchParams): Promise<vo
     const px = (f: ImageData, i: number): Rgb => [f.data[i]!, f.data[i + 1]!, f.data[i + 2]!];
     return { on: best.map(({ i }) => px(a, i)), off: best.map(({ i }) => px(b, i)) };
   };
-  const contrast = async (
-    parts: readonly (Showable | null | undefined)[],
-    share?: number,
-  ): Promise<number> => {
-    const { on, off } = await compare(parts, share);
-    return ratio(mean(on), mean(off));
-  };
-
   const tools: HallTools = {
     async contrasts() {
       const { statues, world, beam } = scene as unknown as {
         statues: { body: Showable; eyes: Showable }[];
         world: {
           columns: { image: Showable }[];
-          keys: ({ image: Showable; spot: Showable } | null)[];
-          lost: { image: Showable; spot: Showable } | null;
+          keys: ({ image: Showable } | null)[];
+          lost: { image: Showable } | null;
         };
         beam: { power: number };
       };
-      const night = await compare([statues[2]!.body, statues[2]!.eyes]);
+      const [dame, , ritter, gelehrter, koechin] = statues;
+      // за кухаркой только пол: колонна или круг под ногами подсветили бы фон
+      const night = await compare([koechin!.body, koechin!.eyes]);
       const column = await compare([world.columns[3]!.image]);
-      const lit = await compare([statues[0]!.body], 1);
+      const lit = await compare([dame!.body], 1);
       // контур — самые тёмные пиксели освещённой статуи
       const dark = [...lit.on].sort((x, y) => lum(x) - lum(y)).slice(0, Math.round(lit.on.length * 0.08));
-      // пол в луче и тот же пол, когда фонарь погас
-      const cells = [cellAt(4, 5), cellAt(4, 4), cellAt(4, 6)].map((c) => scene.cellRect(c));
+      // пол в луче и тот же пол, когда фонарь погас: клетки, которых ничто не заслоняет и на боку
+      const cells = [cellAt(3, 5), cellAt(4, 3)].map((c) => scene.cellRect(c));
       const floor = async (): Promise<Rgb> => {
         await frames(3);
         const f = await shot();
@@ -202,19 +201,22 @@ export async function showHall(box: HTMLElement, q: URLSearchParams): Promise<vo
       beam.power = 1;
       await frames(2);
       const socket = fromHex(palette.night.socket!);
-      const eyes = async (i: number): Promise<number> =>
-        ratio(mean((await compare([statues[i]!.eyes], 0.4)).on), socket);
-      const [key, lost] = [world.keys[1]!, world.lost!];
+      // ореол вокруг глаз — не сами глаза: берутся пиксели, которые изменились сильнее всех
+      const eyes = async (s: { eyes: Showable }): Promise<number> =>
+        ratio(mean((await compare([s.eyes], 0.22)).on), socket);
+      // свет под ключом нарисован ради ключа: сравнивается он с обычным ночным полом
+      const thing = async (t: { image: Showable }): Promise<number> =>
+        ratio(mean((await compare([t.image], 0.6)).on), black);
       return {
         statueToFloor: ratio(mean(night.on), mean(night.off)),
         statueToColumn: ratio(mean(night.on), mean(column.on)),
         beamToFloor: ratio(bright, black),
         inkToBeam: ratio(mean(dark), bright),
-        eyesCalm: await eyes(2),
-        eyesWarn: await eyes(3),
-        eyesDanger: await eyes(4),
-        keyToFloor: await contrast([key.image], 0.6),
-        lostToFloor: await contrast([lost.image], 0.6),
+        eyesCalm: await eyes(ritter!),
+        eyesWarn: await eyes(gelehrter!),
+        eyesDanger: await eyes(koechin!),
+        keyToFloor: await thing(world.keys[1]!),
+        lostToFloor: await thing(world.lost!),
       };
     },
     agreement: () => {
@@ -225,18 +227,20 @@ export async function showHall(box: HTMLElement, q: URLSearchParams): Promise<vo
       };
     },
     async stillness(ms) {
-      const r = scene.statueBox(0);
+      // пиксели самой статуи: там, где без неё кадр другой
+      const { statues } = scene as unknown as { statues: { body: Showable }[] };
       const a = await shot();
+      statues[0]!.body.setVisible(false);
+      const bare = await shot();
+      statues[0]!.body.setVisible(true);
+      const mine = new Set<number>();
+      for (let i = 0; i < a.data.length; i += 4) if (differs(a, bare, i) > 60) mine.add(i);
+      // край полупрозрачный: сквозь него виден пол, а он темнеет вместе с фонарём
+      const row = a.width * 4;
+      const own = [...mine].filter((i) => [-8, 8, -2 * row, 2 * row].every((d) => mine.has(i + d)));
       await new Promise((done) => setTimeout(done, ms));
       const b = await shot();
-      const k = a.width / w;
-      let n = 0;
-      for (let y = Math.round(r.y * k); y < (r.y + r.h) * k; y++)
-        for (let x = Math.round(r.x * k); x < (r.x + r.w) * k; x++) {
-          const i = (y * a.width + x) * 4;
-          if (Math.abs(a.data[i]! - b.data[i]!) + Math.abs(a.data[i + 1]! - b.data[i + 1]!) > 6) n++;
-        }
-      return n;
+      return own.length < 200 ? NaN : own.filter((i) => differs(a, b, i) > 6).length;
     },
   };
   Object.assign(window, { __hall: tools });

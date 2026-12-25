@@ -525,8 +525,9 @@ export class App {
       const shelf = landscape ? 92 * thing + (compact ? 54 : 84) : (92 * thing + 30) * 2 + 60;
       const free = h - 28 - 52 - shelf - 56;
       const card = { w: POSTER.w + 8, h: POSTER.h + 8 };
-      const byWidth = landscape ? (w - 40 - 22 * (levels.length - 1)) / levels.length : w * 0.68;
-      const scale = Math.max(0.45, Math.min(1.7, byWidth / card.w, free / card.h));
+      const gap = compact ? 10 : 13;
+      const byWidth = landscape ? (w - 32 - gap * (levels.length - 1)) / levels.length : w * 0.68;
+      const scale = Math.max(0.45, Math.min(1.5, byWidth / card.w, free / card.h));
       const { progress } = this;
       const cards = levels.map((l) => {
         const ms = progress.bestMs(l.id);

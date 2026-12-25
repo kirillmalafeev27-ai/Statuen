@@ -61,11 +61,11 @@ export function resultsScreen(
   const r = ru.result;
   const title = d.won ? r.won : r.lost;
 
+  const heading = el('h2', { class: 'result result__title', text: title });
   const caught = d.caught && statueNames[d.caught.kind];
   const photo = el(
     'section',
     { class: 'result result--photo', attrs: { 'aria-label': r.photo } },
-    el('h2', { class: 'result__title', text: title }),
     el(
       'div',
       { class: 'photo', paper: 'photo' },
@@ -127,12 +127,12 @@ export function resultsScreen(
     'dl',
     { class: 'stats' },
     row(r.steps, String(d.stats.steps)),
-    row(r.blinks, r.times(d.stats.blinks)),
+    row(r.blinks, String(d.stats.blinks)),
     row(r.correct, String(d.stats.correct)),
     row(r.wrong, String(d.stats.wrong)),
     mid === null ? null : row(r.median, r.sec((mid / 1000).toFixed(1).replace('.', ','))),
     row(r.time, clock(d.timeMs)),
-    Number.isFinite(d.stats.closest) ? row(r.closest, r.away(d.stats.closest), 'stats__row--wide') : null,
+    Number.isFinite(d.stats.closest) ? row(r.closest, r.away(d.stats.closest)) : null,
     best,
   );
   const score = el(
@@ -174,6 +174,7 @@ export function resultsScreen(
   const root = el(
     'div',
     { class: 'screen results', attrs: { role: 'dialog', 'aria-label': title } },
+    heading,
     el('div', { class: 'results__cards' }, photo, seen, score),
     banner,
     el('div', { class: 'results__buttons' }, home, again, next),
@@ -190,12 +191,13 @@ export function resultsScreen(
     blur: true,
     visible() {
       if (settled) {
-        for (const card of [photo, seen, score, banner]) card?.classList.add('is-in');
+        for (const card of [heading, photo, seen, score, banner]) card?.classList.add('is-in');
         slots.slice(0, d.stars).forEach((s) => s.classList.add('is-on'));
         return;
       }
       [photo, seen, score].forEach((card, i) =>
         at(60 + i * 380, () => {
+          if (card === photo) heading.classList.add('is-in');
           card.classList.add('is-in');
           sound.card();
         }),

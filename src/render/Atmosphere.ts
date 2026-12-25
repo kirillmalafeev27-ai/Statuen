@@ -30,8 +30,13 @@ export class Atmosphere {
   private readonly flare: Phaser.GameObjects.Image;
   private readonly flareGlow: Phaser.GameObjects.Image;
   private readonly vignette: Phaser.GameObjects.Image;
+  /** вокруг зала тоже светает */
+  private readonly sky: Phaser.GameObjects.Image;
   private t = 0;
   private spark = 0;
+  /** 0 — ночь, 1 — утро */
+  private day = 0;
+  private readonly moonSize: { w: number; h: number }[] = [];
   calm = false;
   readonly area: { x: number; y: number; w: number; h: number };
 
@@ -54,6 +59,14 @@ export class Atmosphere {
         .setDisplaySize(PLAN_CELLS.w * UNIT, PLAN_CELLS.h * UNIT)
         .setDepth(depth.page),
     );
+    this.sky = add(
+      scene.add
+        .image(w / 2, h / 2, soft.dot)
+        .setTint(hex(palette.dawn[2]))
+        .setDisplaySize(PLAN_CELLS.w * UNIT, PLAN_CELLS.h * UNIT)
+        .setDepth(depth.page + 0.5)
+        .setAlpha(0),
+    );
     for (const win of hall.windows) {
       const m = add(
         scene.add
@@ -64,7 +77,9 @@ export class Atmosphere {
           .setDepth(depth.moon),
       );
       const wall = plan.wall < 100 ? 0.55 : 1;
-      m.setDisplaySize(win.w * 1.62 * K, UNIT * 3.7 * wall);
+      const size = { w: win.w * 1.62 * K, h: UNIT * 3.7 * wall };
+      m.setDisplaySize(size.w, size.h);
+      this.moonSize.push(size);
       this.moons.push(m);
     }
     if (rich)
@@ -121,11 +136,25 @@ export class Atmosphere {
     this.spark = 1;
   }
 
+  /** Утро, `u` 0 … 1: лунные квадраты становятся солнечными, вытягиваются и ложатся поверх пола */
+  morning(u: number): void {
+    this.day = u;
+    this.sky.setAlpha(u * 0.42);
+    this.moons.forEach((m, i) => {
+      const { w, h } = this.moonSize[i]!;
+      m.setTint(hex(palette.beam.warm))
+        .setDepth(depth.glow - 0.3)
+        .setDisplaySize(w * (1 + u * 0.35), h * (0.4 + u * 1.25));
+    });
+  }
+
   update(dt: number, beam: BeamView, lamp: Spot, charge: number): void {
     const still = this.calm;
     if (!still) this.t += dt;
     const { t } = this;
-    this.moons.forEach((m, i) => m.setAlpha(0.155 + Math.sin(t * 0.32 + i * 1.7) * 0.03));
+    this.moons.forEach((m, i) =>
+      m.setAlpha(this.day ? this.day * 0.62 : 0.155 + Math.sin(t * 0.32 + i * 1.7) * 0.03),
+    );
     for (const m of this.mists) {
       if (!still) m.x += m.v * dt;
       const span = this.area.w + UNIT * 6;

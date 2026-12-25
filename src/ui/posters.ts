@@ -52,7 +52,12 @@ function line(ctx: Ctx, text: string, x: number, y: number, max: number, weight:
  * Афиша зала: медальон пола вместо солнца, статуя зала и её немецкое имя. Рисуется дважды — в темноте и
  * в луче, как всё в этом музее.
  */
-function drawPoster(ctx: Ctx, hall: HallId, label: string, lit: boolean, open: boolean): void {
+function drawPoster(
+  ctx: Ctx,
+  hall: HallId,
+  label: string,
+  { lit, open, brief }: { lit: boolean; open: boolean; brief: boolean },
+): void {
   const { w, h } = POSTER;
   const p: Paint = lit ? litPaint(hall) : palette.night;
   const H = palette.halls[hall];
@@ -160,9 +165,11 @@ function drawPoster(ctx: Ctx, hall: HallId, label: string, lit: boolean, open: b
   const name = hallNames[hall];
   ctx.textAlign = 'center';
   ctx.fillStyle = lit ? palette.ui.card : open ? n.statueLight : n.pedestalMark;
-  line(ctx, name.de, w / 2, 240, w - 26, 900, 23);
-  ctx.fillStyle = lit ? H.posterMark : n.pedestalMark;
-  line(ctx, name.ru, w / 2, 259, w - 40, 700, 13.5);
+  line(ctx, name.de, w / 2, brief ? 246 : 240, w - (brief ? 14 : 26), 900, brief ? 26 : 23);
+  if (!brief) {
+    ctx.fillStyle = lit ? H.posterMark : n.pedestalMark;
+    line(ctx, name.ru, w / 2, 259, w - 40, 700, 13.5);
+  }
   if (lit) ink(ctx, sheet, palette.ui.ink, { w: 2.6, off: [-1, 1.2] });
   else ink(ctx, sheet, mix(n.cutEdge, n.wall, 0.3), { w: 1.6, off: [0, 0] });
 }
@@ -175,7 +182,14 @@ export function posterPair(
   scale: number,
 ): { night: HTMLCanvasElement; lit: HTMLCanvasElement } {
   const box = [-4, -4, POSTER.w + 8, POSTER.h + 8] as const;
+  // на маленькой афише перевод не прочесть: место остаётся звёздам
+  const brief = scale < 0.62;
   const draw = (lit: boolean): HTMLCanvasElement =>
-    picture(box, scale, (ctx) => drawPoster(ctx, hall, label, lit, open), `poster__${lit ? 'lit' : 'night'}`);
+    picture(
+      box,
+      scale,
+      (ctx) => drawPoster(ctx, hall, label, { lit, open, brief }),
+      `poster__${lit ? 'lit' : 'night'}`,
+    );
   return { night: draw(false), lit: draw(true) };
 }

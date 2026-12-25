@@ -9,23 +9,23 @@
   },
   {
     "id": "art-002",
-    "prompt": "Da kommt ___ Zug.",
+    "prompt": "Hier steht ___ Statue.",
     "promptLang": "de",
-    "options": ["der", "die", "das"],
+    "options": ["die", "der", "das"],
     "optionsLang": "de",
     "correctIndex": 0
   },
   {
     "id": "art-003",
-    "prompt": "Wo ist ___ Bahnhof?",
+    "prompt": "Wo ist ___ Museum?",
     "promptLang": "de",
-    "options": ["der", "die", "das"],
+    "options": ["das", "der", "die"],
     "optionsLang": "de",
     "correctIndex": 0
   },
   {
     "id": "art-004",
-    "prompt": "Wo ist ___ Fahrkarte?",
+    "prompt": "Wo ist ___ Lampe?",
     "promptLang": "de",
     "options": ["die", "der", "das"],
     "optionsLang": "de",
@@ -33,17 +33,17 @@
   },
   {
     "id": "art-005",
-    "prompt": "Das ist ___ Brücke.",
+    "prompt": "Das ist ___ Schlüssel.",
     "promptLang": "de",
-    "options": ["die", "der", "das"],
+    "options": ["der", "die", "das"],
     "optionsLang": "de",
     "correctIndex": 0
   },
   {
     "id": "art-006",
-    "prompt": "Hier ist ___ Gleis.",
+    "prompt": "Hier ist ___ Ausgang.",
     "promptLang": "de",
-    "options": ["das", "der", "die"],
+    "options": ["der", "die", "das"],
     "optionsLang": "de",
     "correctIndex": 0
   },
@@ -65,9 +65,9 @@
   },
   {
     "id": "art-009",
-    "prompt": "Wo ist ___ Koffer?",
+    "prompt": "Da ist ___ Tür.",
     "promptLang": "de",
-    "options": ["der", "die", "das"],
+    "options": ["die", "der", "das"],
     "optionsLang": "de",
     "correctIndex": 0
   },
@@ -89,7 +89,7 @@
   },
   {
     "id": "art-012",
-    "prompt": "Das ist ___ Zug.",
+    "prompt": "Das ist ___ Bild.",
     "promptLang": "de",
     "options": ["ein", "eine"],
     "optionsLang": "de",
@@ -97,7 +97,63 @@
   },
   {
     "id": "art-013",
-    "prompt": "Das ist ___ Fahrkarte.",
+    "prompt": "Das ist ___ Krone.",
+    "promptLang": "de",
+    "options": ["eine", "ein"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "art-014",
+    "prompt": "Wo ist ___ Treppe?",
+    "promptLang": "de",
+    "options": ["die", "der", "das"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "art-015",
+    "prompt": "Hier ist ___ Vase.",
+    "promptLang": "de",
+    "options": ["die", "der", "das"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "art-016",
+    "prompt": "Da ist ___ Mond.",
+    "promptLang": "de",
+    "options": ["der", "die", "das"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "art-017",
+    "prompt": "Wo ist ___ Licht?",
+    "promptLang": "de",
+    "options": ["das", "der", "die"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "art-018",
+    "prompt": "Hier ist ___ Halle.",
+    "promptLang": "de",
+    "options": ["die", "der", "das"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "art-019",
+    "prompt": "Das ist ___ Helm.",
+    "promptLang": "de",
+    "options": ["ein", "eine"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "art-020",
+    "prompt": "Das ist ___ Maske.",
     "promptLang": "de",
     "options": ["eine", "ein"],
     "optionsLang": "de",
@@ -113,49 +169,49 @@
   },
   {
     "id": "tr-002",
-    "prompt": "поезд",
+    "prompt": "ночь",
     "promptLang": "ru",
-    "options": ["der Zug", "das Auto", "das Flugzeug", "das Schiff"],
+    "options": ["die Nacht", "der Tag", "der Abend", "der Morgen"],
     "optionsLang": "de",
     "correctIndex": 0
   },
   {
     "id": "tr-003",
-    "prompt": "вокзал",
+    "prompt": "музей",
     "promptLang": "ru",
-    "options": ["der Bahnhof", "der Flughafen", "der Hafen", "die Haltestelle"],
+    "options": ["das Museum", "das Theater", "das Kino", "die Bibliothek"],
     "optionsLang": "de",
     "correctIndex": 0
   },
   {
     "id": "tr-004",
-    "prompt": "билет на поезд",
+    "prompt": "входной билет",
     "promptLang": "ru",
-    "options": ["die Fahrkarte", "die Postkarte", "die Landkarte", "die Speisekarte"],
+    "options": ["die Eintrittskarte", "die Postkarte", "die Landkarte", "die Speisekarte"],
     "optionsLang": "de",
     "correctIndex": 0
   },
   {
     "id": "tr-005",
-    "prompt": "чемодан",
+    "prompt": "ключ",
     "promptLang": "ru",
-    "options": ["der Koffer", "der Rucksack", "die Tasche", "die Kiste"],
+    "options": ["der Schlüssel", "das Schloss", "die Klingel", "der Griff"],
     "optionsLang": "de",
     "correctIndex": 0
   },
   {
     "id": "tr-006",
-    "prompt": "мост",
+    "prompt": "картина",
     "promptLang": "ru",
-    "options": ["die Brücke", "die Straße", "der Turm", "der Berg"],
+    "options": ["das Bild", "der Spiegel", "der Teppich", "der Vorhang"],
     "optionsLang": "de",
     "correctIndex": 0
   },
   {
     "id": "tr-007",
-    "prompt": "лес",
+    "prompt": "карманный фонарик",
     "promptLang": "ru",
-    "options": ["der Wald", "das Feld", "der Fluss", "der Berg"],
+    "options": ["die Taschenlampe", "die Kerze", "das Streichholz", "der Blitz"],
     "optionsLang": "de",
     "correctIndex": 0
   },
@@ -177,17 +233,17 @@
   },
   {
     "id": "tr-010",
-    "prompt": "опоздание",
+    "prompt": "тень",
     "promptLang": "ru",
-    "options": ["die Verspätung", "die Abfahrt", "die Ankunft", "die Reise"],
+    "options": ["der Schatten", "das Licht", "der Nebel", "der Staub"],
     "optionsLang": "de",
     "correctIndex": 0
   },
   {
     "id": "tr-011",
-    "prompt": "направо",
+    "prompt": "налево",
     "promptLang": "ru",
-    "options": ["nach rechts", "nach links", "geradeaus", "zurück"],
+    "options": ["nach links", "nach rechts", "geradeaus", "zurück"],
     "optionsLang": "de",
     "correctIndex": 0
   },
@@ -201,25 +257,105 @@
   },
   {
     "id": "tr-013",
-    "prompt": "der Fahrplan",
-    "promptLang": "de",
-    "options": ["расписание", "билет", "вагон", "платформа"],
-    "optionsLang": "ru",
+    "prompt": "лестница",
+    "promptLang": "ru",
+    "options": ["die Treppe", "der Aufzug", "der Keller", "das Dach"],
+    "optionsLang": "de",
     "correctIndex": 0
   },
   {
     "id": "tr-014",
-    "prompt": "die Abfahrt",
-    "promptLang": "de",
-    "options": ["отправление", "прибытие", "пересадка", "опоздание"],
-    "optionsLang": "ru",
+    "prompt": "стена",
+    "promptLang": "ru",
+    "options": ["die Wand", "die Decke", "der Boden", "die Ecke"],
+    "optionsLang": "de",
     "correctIndex": 0
   },
   {
     "id": "tr-015",
-    "prompt": "die Geschwindigkeitsbegrenzung",
+    "prompt": "тихо",
+    "promptLang": "ru",
+    "options": ["leise", "laut", "schnell", "hell"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "tr-016",
+    "prompt": "медленно",
+    "promptLang": "ru",
+    "options": ["langsam", "schnell", "leise", "spät"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "tr-017",
+    "prompt": "темнота",
+    "promptLang": "ru",
+    "options": ["die Dunkelheit", "die Helligkeit", "die Stille", "die Kälte"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "tr-018",
+    "prompt": "звезда",
+    "promptLang": "ru",
+    "options": ["der Stern", "der Mond", "die Sonne", "der Himmel"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "tr-019",
+    "prompt": "der Nachtwächter",
     "promptLang": "de",
-    "options": ["ограничение скорости", "расписание поездов", "билетная касса", "железнодорожный мост"],
+    "options": ["ночной сторож", "экскурсовод", "продавец", "водитель"],
+    "optionsLang": "ru",
+    "correctIndex": 0
+  },
+  {
+    "id": "tr-020",
+    "prompt": "die Ausstellung",
+    "promptLang": "de",
+    "options": ["выставка", "экскурсия", "коллекция", "касса"],
+    "optionsLang": "ru",
+    "correctIndex": 0
+  },
+  {
+    "id": "tr-021",
+    "prompt": "die Öffnungszeiten",
+    "promptLang": "de",
+    "options": ["часы работы", "цена билета", "план музея", "правила для гостей"],
+    "optionsLang": "ru",
+    "correctIndex": 0
+  },
+  {
+    "id": "tr-022",
+    "prompt": "der Schatz",
+    "promptLang": "de",
+    "options": ["сокровище", "тень", "замок", "ключ"],
+    "optionsLang": "ru",
+    "correctIndex": 0
+  },
+  {
+    "id": "tr-023",
+    "prompt": "das Erdgeschoss",
+    "promptLang": "de",
+    "options": ["первый этаж", "чердак", "подвал", "двор"],
+    "optionsLang": "ru",
+    "correctIndex": 0
+  },
+  {
+    "id": "tr-024",
+    "prompt": "der Eingang",
+    "promptLang": "de",
+    "options": ["вход", "выход", "коридор", "окно"],
+    "optionsLang": "ru",
+    "correctIndex": 0
+  },
+  {
+    "id": "tr-025",
+    "prompt": "vorsichtig",
+    "promptLang": "de",
+    "options": ["осторожно", "быстро", "громко", "поздно"],
     "optionsLang": "ru",
     "correctIndex": 0
   },
@@ -281,9 +417,9 @@
   },
   {
     "id": "verb-008",
-    "prompt": "der Zug ___ (halten)",
+    "prompt": "die Statue ___ (stehen)",
     "promptLang": "de",
-    "options": ["hält", "haltet", "hältst", "halten"],
+    "options": ["steht", "stehst", "stehe", "stehen"],
     "optionsLang": "de",
     "correctIndex": 0
   },
@@ -305,9 +441,9 @@
   },
   {
     "id": "verb-011",
-    "prompt": "du ___ (nehmen)",
+    "prompt": "du ___ (sehen)",
     "promptLang": "de",
-    "options": ["nimmst", "nehmst", "nimmt", "nehmen"],
+    "options": ["siehst", "sehst", "sieht", "sehen"],
     "optionsLang": "de",
     "correctIndex": 0
   },
@@ -328,6 +464,62 @@
     "correctIndex": 0
   },
   {
+    "id": "verb-014",
+    "prompt": "du ___ (leuchten)",
+    "promptLang": "de",
+    "options": ["leuchtest", "leuchtst", "leuchtet", "leuchten"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "verb-015",
+    "prompt": "er ___ (laufen)",
+    "promptLang": "de",
+    "options": ["läuft", "lauft", "läufst", "laufen"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "verb-016",
+    "prompt": "der Wächter ___ (helfen)",
+    "promptLang": "de",
+    "options": ["hilft", "helft", "hilfst", "helfen"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "verb-017",
+    "prompt": "ihr ___ (haben)",
+    "promptLang": "de",
+    "options": ["habt", "hat", "haben", "habe"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "verb-018",
+    "prompt": "du ___ (tragen)",
+    "promptLang": "de",
+    "options": ["trägst", "tragst", "trägt", "tragen"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "verb-019",
+    "prompt": "er ___ (vergessen)",
+    "promptLang": "de",
+    "options": ["vergisst", "vergesst", "vergessen"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "verb-020",
+    "prompt": "ich ___ (dürfen)",
+    "promptLang": "de",
+    "options": ["darf", "darfst", "dürft", "dürfen"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
     "id": "prep-001",
     "prompt": "mit ___ Freund",
     "promptLang": "de",
@@ -337,9 +529,9 @@
   },
   {
     "id": "prep-002",
-    "prompt": "Wir fahren mit ___ Zug.",
+    "prompt": "mit ___ Lampe",
     "promptLang": "de",
-    "options": ["dem", "den", "der", "des"],
+    "options": ["der", "die", "dem", "den"],
     "optionsLang": "de",
     "correctIndex": 0
   },
@@ -353,9 +545,9 @@
   },
   {
     "id": "prep-004",
-    "prompt": "durch ___ Tunnel",
+    "prompt": "durch ___ Tür",
     "promptLang": "de",
-    "options": ["den", "dem", "der", "des"],
+    "options": ["die", "der", "dem", "den"],
     "optionsLang": "de",
     "correctIndex": 0
   },
@@ -401,9 +593,65 @@
   },
   {
     "id": "prep-010",
-    "prompt": "Wir gehen ___ Bahnhof.",
+    "prompt": "Wir gehen ___ Ausgang.",
     "promptLang": "de",
     "options": ["zum", "zur", "nach"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "prep-011",
+    "prompt": "ohne ___ Schlüssel",
+    "promptLang": "de",
+    "options": ["den", "dem", "der", "des"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "prep-012",
+    "prompt": "bei ___ Großmutter",
+    "promptLang": "de",
+    "options": ["der", "die", "dem", "den"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "prep-013",
+    "prompt": "von ___ Lehrer",
+    "promptLang": "de",
+    "options": ["dem", "den", "der", "des"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "prep-014",
+    "prompt": "Das Bild hängt an ___ Wand.",
+    "promptLang": "de",
+    "options": ["der", "die", "dem", "den"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "prep-015",
+    "prompt": "Der Schlüssel liegt auf ___ Tisch.",
+    "promptLang": "de",
+    "options": ["dem", "den", "der", "des"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "prep-016",
+    "prompt": "Die Statue steht neben ___ Tür.",
+    "promptLang": "de",
+    "options": ["der", "die", "dem", "den"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "prep-017",
+    "prompt": "trotz ___ Regens",
+    "promptLang": "de",
+    "options": ["des", "dem", "der", "den"],
     "optionsLang": "de",
     "correctIndex": 0
   },
@@ -417,9 +665,9 @@
   },
   {
     "id": "pl-002",
-    "prompt": "der Zug → die ___",
+    "prompt": "der Schlüssel → die ___",
     "promptLang": "de",
-    "options": ["Züge", "Zuge", "Züger", "Zügen"],
+    "options": ["Schlüssel", "Schlüssels", "Schlüsseln", "Schlüssele"],
     "optionsLang": "de",
     "correctIndex": 0
   },
@@ -433,9 +681,9 @@
   },
   {
     "id": "pl-004",
-    "prompt": "das Auto → die ___",
+    "prompt": "das Museum → die ___",
     "promptLang": "de",
-    "options": ["Autos", "Autoe", "Auten", "Auto"],
+    "options": ["Museen", "Museums", "Museume", "Museumer"],
     "optionsLang": "de",
     "correctIndex": 0
   },
@@ -449,9 +697,9 @@
   },
   {
     "id": "pl-006",
-    "prompt": "der Baum → die ___",
+    "prompt": "das Bild → die ___",
     "promptLang": "de",
-    "options": ["Bäume", "Baume", "Bäumer", "Bäumen"],
+    "options": ["Bilder", "Bilde", "Bilds", "Bildern"],
     "optionsLang": "de",
     "correctIndex": 0
   },
@@ -465,9 +713,9 @@
   },
   {
     "id": "pl-008",
-    "prompt": "der Bahnhof → die ___",
+    "prompt": "die Statue → die ___",
     "promptLang": "de",
-    "options": ["Bahnhöfe", "Bahnhofe", "Bahnhöfer", "Bahnhofs"],
+    "options": ["Statuen", "Statues", "Statuer", "Statue"],
     "optionsLang": "de",
     "correctIndex": 0
   },
@@ -476,6 +724,62 @@
     "prompt": "die Uhr → die ___",
     "promptLang": "de",
     "options": ["Uhren", "Uhre", "Uhrer", "Uhrs"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "pl-010",
+    "prompt": "das Fenster → die ___",
+    "promptLang": "de",
+    "options": ["Fenster", "Fensters", "Fenstern", "Fenstere"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "pl-011",
+    "prompt": "der Stern → die ___",
+    "promptLang": "de",
+    "options": ["Sterne", "Sterner", "Sterns", "Sternen"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "pl-012",
+    "prompt": "das Buch → die ___",
+    "promptLang": "de",
+    "options": ["Bücher", "Bucher", "Büche", "Büchern"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "pl-013",
+    "prompt": "die Lampe → die ___",
+    "promptLang": "de",
+    "options": ["Lampen", "Lampe", "Lampes", "Lämpe"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "pl-014",
+    "prompt": "der Gast → die ___",
+    "promptLang": "de",
+    "options": ["Gäste", "Gaste", "Gäster", "Gästen"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "pl-015",
+    "prompt": "die Nacht → die ___",
+    "promptLang": "de",
+    "options": ["Nächte", "Nachte", "Nachten", "Nächten"],
+    "optionsLang": "de",
+    "correctIndex": 0
+  },
+  {
+    "id": "pl-016",
+    "prompt": "das Auge → die ___",
+    "promptLang": "de",
+    "options": ["Augen", "Auge", "Auges", "Äuge"],
     "optionsLang": "de",
     "correctIndex": 0
   }

@@ -124,7 +124,7 @@ export class WorldView {
     const wall = hallArt.plan.wall;
     this.doorAt = o.landscape ? { x: wx(e.x + 0.5), y: wy(e.y) } : { x: wx(e.x), y: wy(e.y - 0.5) };
     const plaqueAt = o.landscape
-      ? { x: this.doorAt.x + (hallArt.plan.doorDepth / 2 - 12) * K, y: this.doorAt.y - 66 * K }
+      ? { x: this.doorAt.x + (hallArt.plan.doorDepth / 2 - 12) * K, y: this.doorAt.y - 84 * K }
       : { x: this.doorAt.x, y: this.doorAt.y - (wall < 100 ? wall + 6 : wall - 19) * K };
     this.dawn = add(
       scene.add
@@ -291,7 +291,17 @@ export class WorldView {
       .setDepth(depth.glow - 0.5)
       .setAlpha(0);
     this.all.push(lit);
-    this.anim.run(balance.anim.morningMs, (u) => lit.setAlpha(u));
+    const suns = this.hallArt.windows.map((w) =>
+      this.art
+        .image(this.scene, keys.dawnWindow, w.x * K, w.y * K)
+        .setDepth(depth.glow - 0.45)
+        .setAlpha(0),
+    );
+    this.all.push(...suns);
+    this.anim.run(balance.anim.morningMs, (u) => {
+      lit.setAlpha(u);
+      suns.forEach((s) => s.setAlpha(u));
+    });
     for (const t of [...this.columns, ...this.cases]) this.paint(t, true);
     this.door?.setDepth(depth.glow - 0.4);
   }
