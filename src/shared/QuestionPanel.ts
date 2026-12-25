@@ -291,8 +291,13 @@ export class QuestionPanel {
   private fitPrompt(min: number): boolean {
     // одно слово — афиша: ему место крупнее, чем целому предложению
     const word = (this.promptText.textContent?.length ?? 0) <= BRIEF;
-    const [share, top] = word ? [0.42, 56] : [0.25, 34];
+    const [share, top] = word ? [0.42, 56] : [0.38, 34];
     const max = clampTo(this.prompt.clientHeight * share, Math.max(min, 18), top);
+    const { style } = this.promptText;
+    // слово, которое учат, лучше чуть мельче, но целиком: «Nacht-wächter» по слогам читать труднее
+    style.whiteSpace = word ? 'nowrap' : '';
+    if (word && shrink(this.promptText, this.prompt, max, Math.max(min, Math.round(max * 0.5)))) return true;
+    style.whiteSpace = '';
     return shrink(this.promptText, this.prompt, max, min);
   }
 
