@@ -166,6 +166,7 @@ test('простой хостинг без API: билета в меню нет,
   await fakeServer(page, { missing: true });
   const errors = await openGame(page, { served: true, quiz: B1 });
   await expect(page.locator('.ticket')).toHaveCount(0);
+  await expect(page.locator('.menu__share')).toBeHidden();
   await enter(page);
   await roundIsOn(page);
   expect(await kinds(page)).toBe('bank');
@@ -306,6 +307,9 @@ for (const [w, h] of [...SIZES, [667, 375] as const])
     await fakeServer(page, { ready: true });
     const errors = await openGame(page, { served: true });
     await page.waitForTimeout(900);
+    // на странице Claude в ряду есть ещё одна кнопка: место должно хватить и ей
+    await page.evaluate(() => document.querySelector('.menu__share')!.removeAttribute('hidden'));
+    await expect(page.locator('.menu__share')).toBeVisible();
     expect(await outside(page, '.menu')).toEqual([]);
     await page.click('.menu .btn--big');
     await page.waitForFunction(() => {

@@ -15,6 +15,7 @@ export const ru = {
   back: 'Назад',
   menu: 'В меню',
   halls: 'Залы',
+  share: 'Поделиться игрой',
   hallsTitle: 'Куда пойдём?',
   hallNumber: (id: number, endless: boolean): string => (endless ? '∞' : String(id)),
   hallName: (id: number, endless: boolean, name: string): string =>

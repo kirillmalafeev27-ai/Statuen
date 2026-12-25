@@ -12,7 +12,6 @@ import { starRow } from '../stars';
 import { PosterWall } from '../wall';
 import type { Screen } from './Screen';
 
-/** Кнопка с картинкой ключа: «Залы» */
 export function menuScreen(
   title: LivingTitle,
   on: { play: () => void; halls: () => void; settings: () => void },
@@ -56,6 +55,7 @@ export function menuScreen(
           { class: 'round-button', paper: 'round', onClick: on.settings, label: ru.settings.title },
           icon('gear'),
         ),
+        shareButton(),
       ),
       quiz
         ? button(
@@ -83,6 +83,20 @@ export function menuScreen(
   );
   return { root, focus: play, shown: () => title.place() };
 }
+
+/**
+ * «Поделиться» на странице-артефакте claude.ai. Тег показывает себя и нажимает кнопку сам, когда странице
+ * есть чем делиться; в других местах это незнакомый браузеру тег, и он остаётся спрятанным.
+ */
+const shareButton = (): HTMLElement =>
+  el(
+    'claude-share' as 'span',
+    { class: 'menu__share', attrs: { hidden: '' } },
+    button(
+      { class: 'round-button', paper: 'round', onClick: () => undefined, label: ru.share },
+      icon('share'),
+    ),
+  );
 
 export interface HallCard {
   id: number;

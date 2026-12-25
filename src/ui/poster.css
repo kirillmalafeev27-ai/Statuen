@@ -1087,6 +1087,13 @@
   align-items: center;
   gap: 18px;
 }
+.menu__share {
+  display: block;
+  flex: none;
+}
+.menu__share[hidden] {
+  display: none;
+}
 .menu .round-button {
   width: 58px;
   height: 58px;
@@ -1129,6 +1136,7 @@
 }
 .ticket__text {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   align-content: center;
   min-width: 0;
@@ -2856,6 +2864,22 @@
   }
   .is-landscape .menu__row .btn > .cut__face {
     padding: 0 14px;
+  }
+}
+@container menu (max-width: 700px) {
+  .is-landscape .menu .btn--big > .cut__face {
+    min-width: 146px;
+    padding: 0 10px;
+  }
+  .is-landscape .ticket__stub {
+    flex-basis: 34px;
+    font-size: 26px;
+  }
+  .is-landscape .ticket__text {
+    padding: 0 10px 0 9px;
+  }
+  .is-landscape .ticket__topics {
+    font-size: 14px;
   }
 }
 /* на стене помещаются все афиши сразу: листать нечего, светим на ту, что под мышью */

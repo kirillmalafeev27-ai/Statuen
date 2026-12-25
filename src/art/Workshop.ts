@@ -84,7 +84,17 @@ export interface HallArt {
 
 const PAGE = 2048;
 const PAD = 2;
-const breathe = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+
+/** Отдать кадр браузеру. У вложенных `setTimeout` каждая пауза не короче 4 мс, а пауз при запуске десятки */
+const breathe = (): Promise<void> =>
+  new Promise((resolve) => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      port1.close();
+      resolve();
+    };
+    port2.postMessage(0);
+  });
 
 /**
  * Мастерская: рисует весь арт на Canvas 2D и складывает мелкие картинки в атлас. Перерисовывает только
