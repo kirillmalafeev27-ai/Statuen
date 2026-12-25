@@ -58,7 +58,7 @@ test('статуя дошла: сторож каменеет, итоги наз�
   await expect(page.locator('.results')).toContainText('Новый экспонат музея');
   const caught = await page.evaluate(() => window.__statuen.round!.state.caught);
   expect(caught).not.toBeNull();
-  await expect(page.locator('.photo__caption')).toContainText(/Поймал[аи]?: (der|die|das) /);
+  await expect(page.locator('.photo__caption')).toContainText(/Поймал[аи]?:\s*(der|die|das) /);
   await expect(page.getByRole('button', { name: 'Дальше' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Ещё раз' }).click();

@@ -276,10 +276,71 @@ export const spills = (page: Page, least = 12): Promise<string[]> =>
       if (size < min) out.push(`${name}: буквы ${size}px у «${text.textContent}»`);
     };
     const prompt = document.querySelector('.question__prompt')!;
-    if (!(prompt as HTMLElement).hidden) check(prompt, document.querySelector('.question__sign')!, 'задание');
+    // материал, который листается, вылезает по праву
+    const long = document.querySelector('.question__sheet.is-long');
+    if (!long && !(prompt as HTMLElement).hidden)
+      check(prompt, document.querySelector('.question__sign')!, 'задание');
     document.querySelectorAll<HTMLElement>('.bar').forEach((bar, i) => {
       if (bar.hidden || i >= (current?.options.length ?? 4)) return;
       check(bar.querySelector('.bar__text')!, bar.querySelector('.cut__face')!, `вариант ${i + 1}`);
     });
     return out;
   }, least);
+
+/** Кнопки, которые вылезли за экран */
+export const outside = (page: Page, scope: string): Promise<string[]> =>
+  page.evaluate(
+    (s) =>
+      [...document.querySelectorAll(`${s} button`)]
+        .filter((b) => (b as HTMLElement).offsetParent !== null)
+        .flatMap((b) => {
+          const r = b.getBoundingClientRect();
+          const ok = r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+          return ok || r.width === 0 ? [] : [`${b.className} ${JSON.stringify(r)}`];
+        }),
+    scope,
+  );
+
+/** Бесконечные анимации интерфейса: пульсация и покачивание */
+export const pulses = (page: Page): Promise<string[]> =>
+  page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations === Infinity)
+      .map((a) => {
+        const e = a.effect as KeyframeEffect | null;
+        return `${(a as CSSAnimation).animationName ?? 'animate()'} на ${e?.target?.className}${e?.pseudoElement ?? ''}`;
+      }),
+  );
+
+/** Бумага, вырезанная не под нынешний размер своего элемента */
+export const misfits = (page: Page, root: string): Promise<string[]> =>
+  page.evaluate((selector) => {
+    const box = document.querySelector<HTMLElement>(selector)!;
+    const dpr = Math.min(devicePixelRatio, 2);
+    return [box, ...box.querySelectorAll<HTMLElement>('.has-paper')].flatMap((n) => {
+      const paper = n.querySelector<HTMLCanvasElement>(':scope > canvas.paper');
+      const [w, h] = [n.offsetWidth, n.offsetHeight];
+      if (!paper || w < 2 || h < 2) return [];
+      const want = `${Math.ceil((w + 28) * dpr)}×${Math.ceil((h + 28) * dpr)}`;
+      const have = `${paper.width}×${paper.height}`;
+      return want === have ? [] : [`${n.className}: бумага ${have}, а нужно ${want}`];
+    });
+  }, root);
+
+/** Что побывало в задании: после верного ответа оно видно всего долю секунды */
+export async function watchSign(page: Page): Promise<() => Promise<{ text: string; filled: string[] }[]>> {
+  await page.evaluate(() => {
+    const prompt = document.querySelector<HTMLElement>('.question__prompt')!;
+    const seen = ((window as unknown as { seen: unknown[] }).seen = [] as unknown[]);
+    new MutationObserver(() => {
+      const filled = [...prompt.querySelectorAll('.gap--filled')].map((g) => g.textContent);
+      if (!prompt.hidden && prompt.textContent) seen.push({ text: prompt.textContent, filled });
+    }).observe(prompt, { attributes: true, childList: true, characterData: true, subtree: true });
+  });
+  return () => page.evaluate(() => (window as unknown as { seen: never[] }).seen);
+}
+
+/** Довести раунд до касания, не дожидаясь статуй по-настоящему: они ходят в двадцать раз чаще */
+export const hurry = (page: Page, unitSec = 0.25): Promise<void> =>
+  page.evaluate((u) => window.__statuen.round!.patch((s) => ({ ...s, unitSec: u })), unitSec);

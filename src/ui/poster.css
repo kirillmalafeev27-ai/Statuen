@@ -861,6 +861,10 @@
     padding-left: 38px;
     padding-right: 14px;
   }
+  /* столбик выровнен влево: словам нужен просвет после кружка с цифрой */
+  .question.is-task [data-shape='stack'] .bar > .cut__face {
+    padding-left: 46px;
+  }
   .round-button:hover,
   .hud__pause:hover {
     filter: brightness(1.07);
@@ -1464,6 +1468,40 @@
 .error .card {
   text-align: center;
 }
+/* сторож выглядывает из-за афиши: фонарь не включился, а вокруг уже смотрят */
+.error__who {
+  position: absolute;
+  right: 26px;
+  bottom: calc(100% - 34px);
+  z-index: -2;
+  animation: jump-up 0.5s 0.18s var(--spring) both;
+}
+@keyframes jump-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+.peepers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.peepers__pair {
+  position: absolute;
+  translate: -50% -50%;
+  animation: peep 5.2s var(--wait, 0s) infinite;
+}
+@keyframes peep {
+  0%,
+  90%,
+  100% {
+    transform: none;
+  }
+  93%,
+  95% {
+    transform: scaleY(0.06);
+  }
+}
 .settings__rows {
   display: grid;
   gap: 5px;
@@ -1689,6 +1727,51 @@
   overflow: visible;
   color: var(--ink);
   text-align: center;
+}
+/* «ж-ж-ж»: два кадра сменяют друг друга, раструб светлеет */
+.crank {
+  position: relative;
+  flex: none;
+  margin-bottom: 2px;
+}
+.crank > canvas {
+  display: block;
+  position: relative;
+}
+.crank > .crank__up {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: crank 0.42s steps(1) infinite;
+}
+.crank > canvas:not(.crank__up) {
+  animation: crank 0.42s steps(1) infinite reverse;
+}
+@keyframes crank {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.crank__glow {
+  position: absolute;
+  left: 96%;
+  top: 41%;
+  width: 118px;
+  height: 118px;
+  margin: -59px 0 0 -59px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--warm), transparent);
+  animation: glow 0.84s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  from {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
 }
 .brew__note {
   color: var(--redDeep);

@@ -4,7 +4,18 @@
  */
 import { chromium, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-import { aim, answer, fakeServer, openGame, roundIsOn, type OpenOptions } from './helpers';
+import {
+  aim,
+  answer,
+  fakeServer,
+  hurry,
+  openGame,
+  roundIsOn,
+  showQuestion,
+  type FakeServer,
+  type OpenOptions,
+} from './helpers';
+import { FORMATS, HARD, LISTENING } from './tasks';
 
 const [out = 'shots', size = '390x844', ...names] = process.argv.slice(2);
 const [box = '390x844', dpr = '1'] = size.split('@');
@@ -49,9 +60,27 @@ const play = async (page: Page, level: number): Promise<void> => {
   await page.waitForSelector('.intro');
 };
 
-/** Часы раунда бегут быстрее: ждать настоящую статую полминуты незачем */
-const hurry = (page: Page, unitSec: number): Promise<void> =>
-  page.evaluate((u) => window.__statuen.round!.patch((s) => ({ ...s, unitSec: u })), unitSec);
+/** Игра с сервером, у которого есть ключ; `hold` — задания ещё сочиняются */
+const served = async (hold: boolean, o: OpenOptions = {}): Promise<{ page: Page; server: FakeServer }> => {
+  const context = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: Number(dpr),
+    baseURL: `http://localhost:${process.env.PORT ?? 5199}`,
+    hasTouch: width < 600,
+  });
+  const page = await context.newPage();
+  const server = await fakeServer(page, { ready: true, hold });
+  await openGame(page, { served: true, progress: rich, ...o });
+  await page.waitForTimeout(900);
+  return { page, server };
+};
+const quiz = {
+  level: 'B1',
+  lexicalTopic: null,
+  grammarTopics: ['Dativ', 'Perfekt', 'Relativsätze'],
+  wortstellung: true,
+  listening: false,
+} as const;
 
 const scenes: Record<string, () => Promise<void>> = {
   async menu() {
@@ -72,19 +101,42 @@ const scenes: Record<string, () => Promise<void>> = {
     await shot('settings');
   },
   async topics() {
-    const context = await browser.newContext({
-      viewport: { width, height },
-      deviceScaleFactor: Number(dpr),
-      baseURL: `http://localhost:${process.env.PORT ?? 5199}`,
-    });
-    const page = await context.newPage();
-    await fakeServer(page, { ready: true, hold: true });
-    await openGame(page, { served: true, progress: rich });
-    await page.waitForTimeout(900);
+    const { page } = await served(true);
     await page.screenshot({ path: `${out}/menu-ticket-${box}.png` });
     await page.click('.ticket');
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `${out}/topics-${box}.png` });
+  },
+  async brew() {
+    const { page } = await served(true, { quiz: { ...quiz, grammarTopics: [...quiz.grammarTopics] } });
+    await play(page, 4);
+    await page.click('.intro');
+    await page.waitForSelector('.brew');
+    await page.waitForTimeout(1400);
+    await page.screenshot({ path: `${out}/brew-${box}.png` });
+  },
+  async tasks() {
+    const { page } = await served(false, { quiz: { ...quiz, grammarTopics: [...quiz.grammarTopics] } });
+    await play(page, 4);
+    await page.click('.intro');
+    await roundIsOn(page);
+    await aim(page);
+    const wanted = ['dialog', 'wortstellung', 'verbindung', 'luecke'];
+    const list = [...FORMATS.filter((q) => wanted.includes(q.id)), HARD[0]!, HARD[2]!, LISTENING];
+    for (const q of list) {
+      await showQuestion(page, q);
+      await page.waitForTimeout(450);
+      await page.screenshot({ path: `${out}/task-${q.id}-${box}.png` });
+    }
+  },
+  async error() {
+    const { page } = await open({ progress: rich });
+    await page.evaluate(() => {
+      const gl = document.querySelector('canvas')!.getContext('webgl');
+      gl!.getExtension('WEBGL_lose_context')!.loseContext();
+    });
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `${out}/error-${box}.png` });
   },
   async intro() {
     const { page, shot } = await open({ progress: rich });

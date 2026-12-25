@@ -278,8 +278,11 @@ export const balance = {
     /** портрет: сколько высоты нужно вопросу, самое меньшее */
     questionMinHeight: 262,
     questionMinHeightCompact: 206,
+    /** на планшете вопросу хватает меньшей доли: остальное — залу */
+    questionHeightWide: 0.266,
     /** задания генератора: доля экрана под панель — высоты в портрете, ширины в ландшафте */
     taskHeight: 0.43,
+    taskHeightCompact: 0.475,
     taskMaxHeight: 480,
     taskWidth: 0.4,
     taskWidthCompact: 0.44,

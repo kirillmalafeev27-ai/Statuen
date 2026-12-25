@@ -1,5 +1,6 @@
 import { ru } from '../../i18n/ru';
 import { cutButton, el, icon } from '../dom';
+import { eyesInTheDark, guard } from '../figures';
 import { LivingTitle } from '../letters';
 import type { Screen } from './Screen';
 
@@ -54,9 +55,11 @@ export function errorScreen(text: string, action: { text: string; run: () => voi
   const root = el(
     'div',
     { class: 'screen error', attrs: { role: 'alertdialog', 'aria-label': ru.error.title } },
+    eyesInTheDark(),
     el(
       'div',
       { class: 'card', paper: 'sheet' },
+      guard('caught', 0.86, 'error__who'),
       el('h2', { class: 'card__title', text: ru.error.title }),
       el('p', { text }),
       go,

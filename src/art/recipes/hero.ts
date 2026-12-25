@@ -270,7 +270,7 @@ export function heroKnot(p: HeroPen, back: boolean): void {
 }
 
 /** Весь сторож одной картинкой: финалы, афиши, пузыри подсказок */
-export type HeroPose = 'caught' | 'won' | 'hello';
+export type HeroPose = 'caught' | 'won' | 'hello' | 'crank';
 export function heroWhole(p: HeroPen, pose: HeroPose): void {
   const caught = pose === 'caught';
   const legs: [number, number][] = caught
@@ -313,5 +313,6 @@ export function heroWhole(p: HeroPen, pose: HeroPose): void {
   if (pose === 'won')
     // вытирает лоб
     p.at(20, -64, -2.5, () => heroArm(p), 1, 1);
-  if (pose === 'hello') p.at(18, -64, -0.35, () => heroLampArm(p, true));
+  // «ж-ж-ж»: рычаг динамо то нажат, то отпущен
+  if (pose === 'hello' || pose === 'crank') p.at(18, -64, -0.35, () => heroLampArm(p, pose === 'hello'));
 }

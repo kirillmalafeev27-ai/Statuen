@@ -3,6 +3,7 @@ import { ru } from '../../i18n/ru';
 import type { QuizConfig } from '../../shared/questions/topics';
 import { cutButton, el } from '../dom';
 import { factLine, shuffledFacts } from '../fact';
+import { crankingGuard } from '../figures';
 import { Gallery, exhibitsOf } from '../Gallery';
 import type { Screen } from './Screen';
 
@@ -25,7 +26,9 @@ export function brewScreen(o: {
   gallery.root.setAttribute('aria-hidden', 'true');
   const next = shuffledFacts();
   const note = el('p', { class: 'brew__note', text: brew.note });
-  const sign = el('div', { class: 'brew__sign', paper: 'prompt', attrs: { role: 'status' } }, note);
+  // на просторной афише сторож подкручивает фонарь: работа идёт
+  const who = place.h > 430 ? crankingGuard(Math.min(1.15, place.h / 520)) : null;
+  const sign = el('div', { class: 'brew__sign', paper: 'prompt', attrs: { role: 'status' } }, who, note);
 
   /** Следующий факт — из тех, что помещаются: на тесном экране хватит и пометки про время */
   const tell = (): void => {

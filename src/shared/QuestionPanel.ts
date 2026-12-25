@@ -408,9 +408,9 @@ export class QuestionPanel {
     };
     // фразы, которые отличаются одной деталью, проще сравнить, когда каждая — в одну строку
     const line = fit('nowrap', '', COZY.line - 1);
-    if (line >= COZY.line) return line;
     // длинное слово лучше чуть мельче, но целиком; рвётся оно, только если иначе никак
     let size = fit('', 'normal', 11);
+    if (line >= COZY.line && size < line * 1.25) return fit('nowrap', '', COZY.line - 1);
     if (shown.some(({ text }) => text.scrollWidth > room.w + 1)) size = fit('', '', 11);
     // не влезли и самые мелкие буквы — такая раскладка хуже любой, где влезли
     const over = Math.max(

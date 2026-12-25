@@ -1,8 +1,7 @@
 import { ru } from '../../i18n/ru';
-import { HeroPen, heroWhole } from '../../art/recipes/hero';
 import { cutButton, el } from '../dom';
+import { guard } from '../figures';
 import { redraw } from '../paper';
-import { picture } from '../picture';
 import type { Screen } from './Screen';
 
 interface Place {
@@ -35,14 +34,7 @@ export function lessonScreen(
     return ring;
   });
   const scale = Math.min(0.95, Math.max(0.55, place.h / 270));
-  const who = picture(
-    [-56, -150, 118, 160],
-    scale,
-    (ctx) => {
-      for (const coat of ['rim', 'color'] as const) heroWhole(new HeroPen(ctx, coat), 'hello');
-    },
-    'lesson__who',
-  );
+  const who = guard('hello', scale, 'lesson__who');
   const bubble = el(
     'div',
     { class: 'lesson__bubble', paper: 'bubble' },

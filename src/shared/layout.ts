@@ -97,10 +97,10 @@ export function layoutFor(
     if (!task) {
       const least = compact
         ? clamp(h * 0.335, L.questionMinHeightCompact, L.questionMinHeight)
-        : clamp(h * 0.312, L.questionMinHeight, 340);
+        : clamp(h * (w >= 700 ? L.questionHeightWide : 0.312), L.questionMinHeight, 340);
       panel = clamp(spare, least, 430);
     } else {
-      const least = clamp(h * L.taskHeight, 240, 470);
+      const least = clamp(h * (compact ? L.taskHeightCompact : L.taskHeight), 240, 470);
       panel = clamp(spare, least, L.taskMaxHeight);
       // стоящему полю — не меньше половины: клетки должны остаться под палец
       if (!lying) panel = Math.min(panel, rest * 0.5);
