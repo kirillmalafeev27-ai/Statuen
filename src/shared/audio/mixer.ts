@@ -15,6 +15,12 @@ export interface PlayOptions {
   soften?: number;
 }
 
+/** Звук по кругу: громкость, высоту и сторону можно менять на ходу */
+export interface Loop {
+  set(volume: number, rate?: number, pan?: number): void;
+  stop(): void;
+}
+
 export interface MixerLevels {
   effects: number;
   ambient: number;
@@ -72,7 +78,7 @@ export class Mixer {
 
   private wire(ctx: AudioContext): void {
     this.master = ctx.createGain();
-    // громкие совпадения (крушение, гудок поверх колокола) подбирает компрессор
+    // громкие совпадения подбирает компрессор
     const glue = ctx.createDynamicsCompressor();
     glue.threshold.value = -12;
     glue.knee.value = 10;
@@ -90,11 +96,11 @@ export class Mixer {
     ambient.connect(this.duck).connect(this.world);
     this.buses = { effects, ambient };
 
-    // эхо небольшой комнаты с ковром
+    // эхо: каменный пол и высокий потолок
     const echo = ctx.createConvolver();
     echo.buffer = this.roomTone(ctx);
     this.room = ctx.createGain();
-    this.room.gain.value = 0.16;
+    this.room.gain.value = 0.2;
     effects.connect(this.room);
     this.room.connect(echo).connect(this.world);
     const airy = ctx.createGain();
@@ -104,14 +110,14 @@ export class Mixer {
   }
 
   private roomTone(ctx: AudioContext): AudioBuffer {
-    const n = Math.round(0.7 * RATE);
+    const n = Math.round(1.5 * RATE);
     const b = ctx.createBuffer(2, n, RATE);
     for (const side of [0, 1]) {
-      const t = new Tape(0.7, 71 + side * 13);
-      t.noise(0.004, 0.69, { pass: 'low', freq: (u) => 5200 * (1 - u) + 700 }, (s) => decay(s, 0.12));
-      for (let i = 0; i < 7; i++) {
-        const at = 0.006 + t.rand() * 0.05;
-        t.add(at, 0.0006, () => 0.5 * (1 - at * 12));
+      const t = new Tape(1.5, 71 + side * 13);
+      t.noise(0.012, 1.48, { pass: 'low', freq: (u) => 4200 * (1 - u) ** 2 + 500 }, (s) => decay(s, 0.32));
+      for (let i = 0; i < 9; i++) {
+        const at = 0.014 + t.rand() * 0.08;
+        t.add(at, 0.0006, () => 0.55 * (1 - at * 8));
       }
       t.master(0.5);
       b.copyToChannel(t.data, side);
@@ -202,6 +208,39 @@ export class Mixer {
       } catch {
         // уже отзвучал
       }
+    };
+  }
+
+  /** Пустить звук по кругу. null — звука ещё нет: спросить позже */
+  loop(name: string, bus: Bus = 'effects'): Loop | null {
+    const { ctx } = this;
+    if (!ctx || ctx.state !== 'running') return null;
+    const buffer = this.buffer(name);
+    if (!buffer) return null;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    const side = ctx.createStereoPanner?.() ?? null;
+    const out = side ? src.connect(gain).connect(side) : src.connect(gain);
+    out.connect(this.buses[bus]);
+    src.start();
+    return {
+      set: (volume, rate = 1, pan = 0) => {
+        const t = ctx.currentTime;
+        gain.gain.setTargetAtTime(volume, t, 0.05);
+        src.playbackRate.setTargetAtTime(rate, t, 0.08);
+        side?.pan.setTargetAtTime(pan, t, 0.08);
+      },
+      stop: () => {
+        gain.gain.setTargetAtTime(0, ctx.currentTime, 0.06);
+        try {
+          src.stop(ctx.currentTime + 0.4);
+        } catch {
+          // уже остановлен
+        }
+      },
     };
   }
 

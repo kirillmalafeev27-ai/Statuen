@@ -1,0 +1,34 @@
+.has-paper {
+  position: relative;
+  isolation: isolate;
+}
+.paper {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  z-index: -1;
+  pointer-events: none;
+}
+.living {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+}
+.living__letter {
+  position: relative;
+  display: inline-block;
+}
+.living__letter canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.living__lit {
+  opacity: 0;
+}
+.is-lit > .living__lit {
+  opacity: 1;
+}

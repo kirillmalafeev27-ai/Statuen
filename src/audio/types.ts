@@ -23,7 +23,9 @@ export type SoundName =
   | 'star'
   | 'paper'
   | 'tick'
-  | 'aim';
+  | 'aim'
+  | 'press'
+  | 'iris';
 
 export interface Play {
   /** −1 — слева, 1 — справа */
