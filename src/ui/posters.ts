@@ -166,10 +166,10 @@ function drawPoster(
   const name = hallNames[hall];
   ctx.textAlign = 'center';
   ctx.fillStyle = lit ? palette.ui.card : open ? n.statueLight : n.pedestalMark;
-  line(ctx, name.de, w / 2, brief ? 246 : 240, w - (brief ? 14 : 26), 900, brief ? 26 : 23);
+  line(ctx, name.de, w / 2, brief ? 246 : 237, w - (brief ? 14 : 26), 900, brief ? 26 : 23);
   if (!brief) {
     ctx.fillStyle = lit ? H.posterMark : n.pedestalMark;
-    line(ctx, name.ru, w / 2, 259, w - 40, 700, 13.5);
+    line(ctx, name.ru, w / 2, 255, w - 40, 700, 13.5);
   }
   if (lit) ink(ctx, sheet, palette.ui.ink, { w: 2.6, off: [-1, 1.2] });
   else ink(ctx, sheet, mix(n.cutEdge, n.wall, 0.3), { w: 1.6, off: [0, 0] });

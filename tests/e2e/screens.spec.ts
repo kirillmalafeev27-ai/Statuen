@@ -27,7 +27,7 @@ for (const { w, h, cell, bar, touch } of SIZES)
       await expect(page.locator('.settings')).toBeVisible();
       await page.waitForTimeout(300);
       expect(await outside(page, '.settings')).toEqual([]);
-      await page.getByRole('button', { name: 'Готово' }).click();
+      await page.locator('.settings:not(.is-leaving)').getByRole('button', { name: 'Готово' }).click();
 
       await startRound(page);
       for (let i = 0; i < 2; i++) {
@@ -100,7 +100,7 @@ test('афиши: луч ходит за мышью и стрелками, за�
   await expect(page.locator('.poster:disabled')).toHaveCount(3);
   // назад в меню: сцена снова живая
   await page.keyboard.press('Escape');
-  await expect(page.locator('.menu')).toBeVisible();
+  await expect(page.locator('.menu:not(.is-leaving)')).toBeVisible();
   expect(await page.evaluate(() => window.__statuen.stage!.game.loop.running)).toBe(true);
   expect(errors).toEqual([]);
 });

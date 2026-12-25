@@ -19,6 +19,10 @@ export interface Screen {
   covers?: boolean;
 }
 
+/** Игра в чужой рамке, и её ещё не касались: брать фокус браузер не даёт и жалуется в консоль */
+const isUntouchedFrame = (): boolean =>
+  window !== window.parent && navigator.userActivation?.hasBeenActive === false;
+
 /** Показывает один экран за раз и держит фокус внутри */
 export class ScreenHost {
   readonly root: HTMLElement;
@@ -48,7 +52,7 @@ export class ScreenHost {
     s.shown?.();
     s.visible?.();
     s.root.tabIndex = -1;
-    if (this.busyElsewhere) return;
+    if (this.busyElsewhere || isUntouchedFrame()) return;
     // главное действие может быть ещё недоступно: тогда фокус получает сам экран
     const main = this.byKeyboard && !s.focus?.matches(':disabled') ? s.focus : null;
     (main ?? s.root).focus({ preventScroll: true });

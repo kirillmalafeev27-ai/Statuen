@@ -63,8 +63,9 @@ test('настройки применяются сразу и переживаю
   await page.getByRole('slider', { name: 'Звуки' }).fill('30');
   const chosen = { calm: true, muted: true, hints: false, assist: true, words: 'ru', effects: 0.3 };
   expect(await page.evaluate(() => window.__statuen.settings.now)).toMatchObject(chosen);
-  await page.getByRole('button', { name: 'Готово' }).click();
-  await expect(page.locator('.menu')).toBeVisible();
+  // переключатель перерисовал экран: прежний ещё уходит, и кнопок на миг две
+  await page.locator('.settings:not(.is-leaving)').getByRole('button', { name: 'Готово' }).click();
+  await expect(page.locator('.menu:not(.is-leaving)')).toBeVisible();
 
   await page.reload();
   await page.waitForSelector('.menu .btn--big', { timeout: 60_000 });

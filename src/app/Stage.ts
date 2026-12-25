@@ -55,6 +55,8 @@ export class Stage {
       scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr },
       backgroundColor: palette.page.base,
       banner: false,
+      // фокус берут экраны игры, и только когда можно: иначе он отнят у чужой страницы
+      autoFocus: false,
       audio: { noAudio: true },
       input: { mouse: false, touch: false, keyboard: false, gamepad: false, windowEvents: false },
       render: { powerPreference: 'high-performance' },

@@ -58,7 +58,7 @@ function tone(): Buffer {
 test('первое «Играть» предлагает темы: они висят картинами и доходят до вопросов', async ({ page }) => {
   const server = await fakeServer(page, { ready: true });
   const errors = await openGame(page, { served: true });
-  await expect(page.locator('.ticket')).toContainText('Встроенный набор');
+  await expect(page.locator('.menu:not(.is-leaving) .ticket')).toContainText('Встроенный набор');
 
   await page.click('.menu .btn--big');
   const screen = page.getByRole('dialog', { name: 'Вопросы' });
@@ -107,9 +107,13 @@ test('первое «Играть» предлагает темы: они вис
   // выбор запомнился: в меню — билет с темами
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'В меню' }).click();
-  await expect(page.locator('.ticket')).toContainText('B1 · Perfekt, Dativ', { timeout: 30_000 });
+  await expect(page.locator('.menu:not(.is-leaving) .ticket')).toContainText('B1 · Perfekt, Dativ', {
+    timeout: 30_000,
+  });
   await page.reload();
-  await expect(page.locator('.ticket')).toContainText('B1 · Perfekt, Dativ', { timeout: 60_000 });
+  await expect(page.locator('.menu:not(.is-leaving) .ticket')).toContainText('B1 · Perfekt, Dativ', {
+    timeout: 60_000,
+  });
   expect(errors).toEqual([]);
 });
 
@@ -120,7 +124,7 @@ test('с клавиатуры и без лишнего движения: тем�
   const server = await fakeServer(page, { ready: true, hold: true });
   const errors = await openGame(page, { served: true });
   await page.keyboard.press('Tab');
-  await page.locator('.ticket').focus();
+  await page.locator('.menu:not(.is-leaving) .ticket').focus();
   await page.keyboard.press('Enter');
   // «Готово» ещё недоступна, поэтому фокус получает сам экран: его название прочтут вслух
   await expect(page.getByRole('dialog', { name: 'Вопросы' })).toBeFocused();
@@ -165,7 +169,7 @@ test('ключа на сервере нет: играем сразу, а экр�
 test('простой хостинг без API: билета в меню нет, игра идёт на встроенных вопросах', async ({ page }) => {
   await fakeServer(page, { missing: true });
   const errors = await openGame(page, { served: true, quiz: B1 });
-  await expect(page.locator('.ticket')).toHaveCount(0);
+  await expect(page.locator('.menu:not(.is-leaving) .ticket')).toHaveCount(0);
   await expect(page.locator('.menu__share')).toBeHidden();
   await enter(page);
   await roundIsOn(page);
@@ -280,7 +284,7 @@ D) Er hat vor, am ${day}. Mai früh aufstehen.`;
     };
   });
   const errors = await openGame(page, { quiz: { ...B1, grammarTopics: ['Infinitiv mit zu'] } });
-  await expect(page.locator('.ticket')).toContainText('Infinitiv mit zu');
+  await expect(page.locator('.menu:not(.is-leaving) .ticket')).toContainText('Infinitiv mit zu');
   await page.waitForTimeout(500);
   expect(calls).toHaveLength(0);
   await page.click('.ticket');
