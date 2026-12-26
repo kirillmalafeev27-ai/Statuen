@@ -1,0 +1,119 @@
+{
+  "questions": [
+    {
+      "format": "luecke",
+      "text": "Выбери правильный вариант.",
+      "display": "Nach der Führung dankt Mia ___ für die interessanten Erklärungen.",
+      "options": [
+        "ihrem freundlichen Museumsführer",
+        "ihren freundlichen Museumsführer",
+        "ihr freundlicher Museumsführer",
+        "ihres freundlichen Museumsführers"
+      ],
+      "correct": 0
+    },
+    {
+      "format": "luecke",
+      "text": "Выбери правильный вариант.",
+      "display": "Im Museum fotografiert Jonas ___ vor dem großen Gemälde.",
+      "options": ["der berühmte Maler", "dem berühmten Maler", "den berühmten Maler", "des berühmten Malers"],
+      "correct": 2
+    },
+    {
+      "format": "bedeutung",
+      "text": "Выбери вариант, который подходит по смыслу.",
+      "display": "— Wohin stellst du die kleine Statue? — Ich stelle sie ___.",
+      "options": [
+        "auf den niedrigen Tisch",
+        "auf dem niedrigen Tisch",
+        "neben dem niedrigen Tisch",
+        "neben den niedrigen Tisch"
+      ],
+      "correct": 0
+    },
+    {
+      "format": "mehrfachluecke",
+      "text": "Заполни оба пропуска.",
+      "display": "Die Kuratorin zeigt (1) ___ (2) ___ aus der neuen Ausstellung.",
+      "options": [
+        "dem jungen Besucher – ein seltenes Gemälde",
+        "den jungen Besucher – ein seltenes Gemälde",
+        "dem jungen Besucher – einem seltenen Gemälde",
+        "den jungen Besucher – einem seltenen Gemälde"
+      ],
+      "correct": 0
+    },
+    {
+      "format": "fehlerkorrektur",
+      "text": "В предложении одна ошибка. Выбери исправленный вариант.",
+      "display": "Nach dem Gespräch hilft der Restaurator den jungen Künstler bei der Ausstellung.",
+      "options": [
+        "Nach dem Gespräch hilft der Restaurator dem jungen Künstler bei der Ausstellung.",
+        "Nach dem Gespräch hilft der Restaurator der junge Künstler bei der Ausstellung.",
+        "Nach dem Gespräch hilft der Restaurator den jungen Künstler bei der Ausstellung.",
+        "Nach dem Gespräch hilft der Restaurator des jungen Künstlers bei der Ausstellung."
+      ],
+      "correct": 0
+    },
+    {
+      "format": "luecke",
+      "text": "Выбери правильный вариант.",
+      "display": "Gestern besuchte die Schulklasse ___ im neuen Stadtmuseum.",
+      "options": [
+        "dem bekannten Bildhauer",
+        "den bekannten Bildhauer",
+        "der bekannte Bildhauer",
+        "des bekannten Bildhauers"
+      ],
+      "correct": 1
+    },
+    {
+      "format": "luecke",
+      "text": "Выбери правильный вариант.",
+      "display": "Neben dem Eingang steht ___ und begrüßt heute alle Besucher.",
+      "options": [
+        "der freundliche Museumsdirektor",
+        "den freundlichen Museumsdirektor",
+        "dem freundlichen Museumsdirektor",
+        "des freundlichen Museumsdirektors"
+      ],
+      "correct": 0
+    },
+    {
+      "format": "bedeutung",
+      "text": "Выбери вариант, который подходит по смыслу.",
+      "display": "— Wo liegt der Ausstellungskatalog? — Er liegt ___ neben der Kasse.",
+      "options": [
+        "auf dem großen Tisch",
+        "auf den großen Tisch",
+        "unter den großen Tisch",
+        "unter dem großen Tisch"
+      ],
+      "correct": 0
+    },
+    {
+      "format": "mehrfachluecke",
+      "text": "Заполни оба пропуска.",
+      "display": "Der Museumsleiter schenkt (1) ___ (2) ___ zur Eröffnung der neuen Galerie.",
+      "options": [
+        "dem berühmten Maler – einen schönen Katalog",
+        "den berühmten Maler – einen schönen Katalog",
+        "dem berühmten Maler – einem schönen Katalog",
+        "den berühmten Maler – einem schönen Katalog"
+      ],
+      "correct": 0
+    },
+    {
+      "format": "fehlerkorrektur",
+      "text": "В предложении одна ошибка. Выбери исправленный вариант.",
+      "display": "Für den neuen Ausstellungsraum kaufen die Mitarbeiter ein großer Spiegel aus Glas.",
+      "options": [
+        "Für den neuen Ausstellungsraum kaufen die Mitarbeiter einen großen Spiegel aus Glas.",
+        "Für den neuen Ausstellungsraum kaufen die Mitarbeiter ein großer Spiegel aus Glas.",
+        "Für dem neuen Ausstellungsraum kaufen die Mitarbeiter einen großen Spiegel aus Glas.",
+        "Für den neuen Ausstellungsraum kaufen die Mitarbeiter einem großen Spiegel aus Glas."
+      ],
+      "correct": 0
+    }
+  ]
+}

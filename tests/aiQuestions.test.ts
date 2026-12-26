@@ -6,6 +6,7 @@ import { LocalBankProvider } from '../src/shared/questions/LocalBankProvider';
 import { httpApi, type QuizApi } from '../src/shared/questions/quizApi';
 import { sanitizeQuizConfig, type QuizConfig } from '../src/shared/questions/topics';
 import { kindOf, type Question, type QuestionProvider } from '../src/shared/questions/types';
+import { LIVE } from './live';
 
 const word = (n: number): Question => ({
   id: `bank-${n}`,
@@ -361,6 +362,30 @@ describe('вопросы от ИИ', () => {
     expect(q.prompt).toBe('gut');
     expect(q.options[q.correctIndex]).toBe('c');
     expect(p.queues[0]!.size).toBe(0);
+  });
+
+  it.each([
+    ['kasus-a2', { level: 'A2', grammarTopics: ['Kasus unterscheiden'], listening: false }],
+    ['doppel-c1', { level: 'C1', grammarTopics: ['Doppelkonjunktionen'], listening: false }],
+    ['audio-b1', { level: 'B1', grammarTopics: [], listening: true }],
+  ] as const)('ответ живой модели принимается целиком: %s', async (name, chosen) => {
+    const live = LIVE[name];
+    let sent = false;
+    const once = (async (url: string) => {
+      if (String(url).endsWith('/status')) return Response.json({ ok: true, generationConfigured: true });
+      if (sent) return Response.json({ error: 'запись кончилась' }, { status: 503 });
+      sent = true;
+      return Response.json({ questions: live });
+    }) as typeof fetch;
+    const p = provider(over(once));
+    p.configure({ ...B1, ...chosen, grammarTopics: [...chosen.grammarTopics] });
+    const got = await many(p, live.length);
+    expect(got.map(kindOf)).toEqual(live.map(() => 'task'));
+    expect(got.filter((q) => q.audioText)).toHaveLength(chosen.listening ? live.length : 0);
+    // кавычки в игре — по правилам языка, поэтому сравниваются слова
+    const plain = (t: string): string => t.replace(/[„“”"«»\u00a0\s]+/g, ' ').trim();
+    const right = (q: Question): string => plain(q.options[q.correctIndex]!);
+    expect(got.map(right).sort()).toEqual(live.map((t) => plain(t.options[t.correct]!)).sort());
   });
 
   it('источник не из спешащих: до первого вопроса молчит и спрашивает не больше положенного разом', async () => {

@@ -3,7 +3,9 @@ import type { QuizConfig } from '../../src/shared/questions/topics';
 import {
   aim,
   answer,
+  crowded,
   fakeServer,
+  haltClocks,
   misfits,
   openGame,
   outside,
@@ -12,9 +14,10 @@ import {
   showQuestion,
   snapshot,
   spills,
+  torn,
   watchSign,
 } from './helpers';
-import { FORMATS, HARD, LISTENING } from './tasks';
+import { FORMATS, HARD, LIVE } from './tasks';
 
 const B1: QuizConfig = {
   level: 'B1',
@@ -361,25 +364,44 @@ for (const [w, h] of [...SIZES, [667, 375] as const])
     expect(errors).toEqual([]);
   });
 
-for (const [w, h] of SIZES)
-  test(`все форматы заданий помещаются на карточки, ${w}×${h}`, async ({ page }) => {
+/** Окна телефонов, у которых часть высоты заняли панели браузера, и сколько заданий там приходится листать */
+const TIGHT = [
+  [390, 664, 0],
+  [667, 375, 1],
+  [375, 553, 3],
+] as const;
+
+for (const [w, h, mayScroll] of [...SIZES.map(([w, h]) => [w, h, 0] as const), ...TIGHT])
+  test(`задания помещаются на карточки, и живые тоже, ${w}×${h}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await fakeServer(page, { ready: true });
     const errors = await openGame(page, { served: true, quiz: B1 });
     await enter(page);
     await roundIsOn(page);
+    await haltClocks(page);
     const bad: string[] = [];
-    for (const q of [...FORMATS, ...HARD, LISTENING]) {
+    const long: string[] = [];
+    for (const q of [...FORMATS, ...HARD, ...LIVE]) {
       await showQuestion(page, q);
-      bad.push(...(await spills(page, 11)).map((s) => `${q.id} ${s}`));
-      // листать материал приходится только в самом трудном случае на самом тесном экране
-      const long = await page.locator('.question__sheet.is-long').count();
-      if (long && !(q.id === 'verbindung-c1' && w === 360)) bad.push(`${q.id}: не поместилось задание`);
-      const bar = await page.evaluate(
-        () => document.querySelector('.bar:not([hidden])')!.getBoundingClientRect().height,
-      );
+      for (const s of [...(await spills(page, 11)), ...(await crowded(page))]) bad.push(`${q.id} ${s}`);
+      // сорок букв подряд целиком не встанут и на телефон боком
+      for (const word of await torn(page)) if (word.length < 40) bad.push(`${q.id}: разорвано «${word}»`);
+      const { bar, sheet, line } = await page.evaluate(() => {
+        const of = (s: string): Element => document.querySelector(s)!;
+        return {
+          bar: of('.bar:not([hidden])').getBoundingClientRect().height,
+          sheet: of('.question__sheet').clientHeight,
+          line: parseFloat(getComputedStyle(of('.question__prompt')).lineHeight),
+        };
+      });
       if (bar < 33.5) bad.push(`${q.id}: карточка ${bar}`);
+      // самое длинное на самом тесном листается, но две строки видно и так
+      if (await page.locator('.question__sheet.is-long').count()) {
+        long.push(q.id);
+        if (sheet < line * 2) bad.push(`${q.id}: видно ${sheet} px задания, строка — ${line}`);
+      }
     }
+    expect(long.length, `листать: ${long.join(', ')}`).toBeLessThanOrEqual(mayScroll);
     expect(bad).toEqual([]);
     await showQuestion(
       page,

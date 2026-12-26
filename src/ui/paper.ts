@@ -87,9 +87,9 @@ const looks = {
     ink: null,
     plate: { color: palette.page.deep, x: 3, y: 4 },
   }),
-  card: look(U.card, { brush: U.promptDeep, brushA: 0.24, w: 2.3 }),
-  cardGood: look(palette.good, { brush: palette.goodDeep, brushA: 0.4, w: 2.3 }),
-  cardBad: look(palette.bad, { brush: palette.badDeep, brushA: 0.45, w: 2.3 }),
+  card: look(U.card, { brush: U.promptDeep, brushA: 0.24, w: 2.3, rough: 2 }),
+  cardGood: look(palette.good, { brush: palette.goodDeep, brushA: 0.4, w: 2.3, rough: 2 }),
+  cardBad: look(palette.bad, { brush: palette.badDeep, brushA: 0.45, w: 2.3, rough: 2 }),
   /** сбитая плашка под карточкой: карточка съезжает на неё при нажатии */
   under: look(U.cardShadow, { brush: U.cardShadowDeep, brushA: 0.5, ink: null }),
   underDark: look(U.goldDeep, { brush: mix(U.goldDeep, palette.black, 0.3), brushA: 0.5, ink: null }),

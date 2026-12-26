@@ -2,8 +2,10 @@ import { balance } from '../config/balance';
 import { button, cutButton, el, icon } from '../ui/dom';
 import { dress } from '../ui/paper';
 import { Peeker } from '../ui/Peeker';
+import { clampTo, innerSize, largest, shrink } from './fit';
+import { fitTask, sheetTop } from './fitTask';
 import type { Question } from './questions/types';
-import { bricksOf, fillGaps, isLongOptions, promptLines, type Piece } from './taskText';
+import { bricksOf, fillGaps, promptLines, type Piece } from './taskText';
 
 export interface PanelStrings {
   label: string;
@@ -28,8 +30,6 @@ export type PanelTone = 'step' | 'free' | 'ready';
 const MAX = 4;
 /** столько букв — ещё слово, а не фраза */
 const BRIEF = 18;
-const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
-const clampTo = (v: number, lo: number, hi: number): number => Math.round(clamp(v, lo, hi));
 const LOOKS = ['bar--in', 'bar--good', 'bar--bad', 'bar--dim'];
 
 interface Bar {
@@ -37,20 +37,6 @@ interface Bar {
   face: HTMLElement;
   text: HTMLElement;
 }
-
-/**
- * Раскладка заданий генератора: в каких пределах гуляет высота карточки, в долях панели. Из них берутся
- * три высоты, и каждое задание выбирает свою.
- */
-const CUTS = {
-  stack: { rows: 4, least: 0.118, most: 0.2 },
-  grid: { rows: 2, least: 0.155, most: 0.25 },
-  /** карточка — под палец, полоса задания — хотя бы под три строки */
-  minBar: 34,
-  minSign: 58,
-} as const;
-/** Удобный размер букв: материал и варианты сравниваются с ним, чтобы не ущемить ни тех, ни других */
-const COZY = { sheet: 17, bars: 15, line: 14, body: 283 } as const;
 
 /**
  * Панель вопроса — общая для серии (план 11.2). Сама решает только вид и часы: сколько игрок думал
@@ -146,9 +132,13 @@ export class QuestionPanel {
     this.root.classList.toggle('is-task', on);
     this.root.classList.remove('is-wordy', 'is-chatty');
     this.grid.style.removeProperty('--bar');
+    this.grid.style.removeProperty('--rows');
+    this.grid.classList.remove('is-tight');
+    this.body.classList.remove('is-dense');
     delete this.grid.dataset.shape;
+    delete this.grid.dataset.text;
     // размеры, подобранные для прошлой раскладки
-    for (const text of [this.promptText, ...this.bars.map((b) => b.text)])
+    for (const text of [this.sheet, this.promptText, ...this.bars.map((b) => b.text)])
       text.style.fontSize = text.style.whiteSpace = text.style.overflowWrap = '';
   }
 
@@ -337,90 +327,36 @@ export class QuestionPanel {
 
   // ─────────────────────────── задания генератора ───────────────────────────
 
-  /**
-   * Место между материалом и вариантами каждое задание делит по-своему. Примеряются все высоты
-   * карточек и выбирается та, где мельче всего написанное — крупнее всего.
-   */
   private fitTask(): void {
-    const { classList } = this.grid;
-    const options = this.question?.options ?? [];
-    const stack = options.length !== MAX || isLongOptions(options);
-    // на большой панели удобный размер букв больше
-    const unit = clamp(this.body.clientHeight / COZY.body, 1, 1.35);
-    const wear = (tight: boolean, bar: number): number => {
-      classList.toggle('is-tight', tight);
-      this.cut(stack, bar);
-      return Math.min(this.fitSheet() / COZY.sheet, this.fitOptions(stack) / COZY.bars, unit * 1.1) / unit;
-    };
-    const best = { tight: false, bar: 0, score: 0 };
-    const bars = this.cutsFor(stack);
-    for (const tight of [false, true]) {
-      for (const bar of bars) {
-        const score = wear(tight, bar);
-        if (score >= best.score - 0.001) Object.assign(best, { tight, bar, score });
-      }
-      // подсказки клавиш уступают место, только если словам правда тесно
-      if (best.score >= 0.86) break;
-    }
-    wear(best.tight, best.bar);
-  }
-
-  private cut(stack: boolean, bar: number): void {
-    this.grid.dataset.shape = stack ? 'stack' : 'grid';
-    this.grid.style.setProperty('--bar', `${bar}px`);
-  }
-
-  private cutsFor(stack: boolean): number[] {
-    const { rows, least, most } = CUTS[stack ? 'stack' : 'grid'];
-    const body = this.body.clientHeight;
-    const gapOf = (box: HTMLElement): number => parseFloat(getComputedStyle(box).rowGap) || 0;
-    const free = body - gapOf(this.body) - gapOf(this.grid) * (rows - 1) - CUTS.minSign;
-    const from = Math.max(CUTS.minBar, Math.round(body * least));
-    const to = Math.max(from, Math.floor(Math.min(free / rows, body * most)));
-    return to - from < 5 ? [from] : [from, Math.round((from + to) / 2), to];
-  }
-
-  /** Самые крупные буквы, с которыми материал помещается целиком. Не помещается — листается. */
-  private fitSheet(): number {
-    const { sheet, prompt } = this;
-    if (!this.tasks) return this.fitPrompt(12) ? COZY.sheet : 0;
-    const room = innerSize(prompt);
-    if (room.w <= 0 || room.h <= 0) return COZY.sheet;
-    const alone = this.how.hidden;
-    const max = clampTo(this.body.clientHeight * (alone ? 0.09 : 0.066), 18, alone ? 34 : 26);
-    const size = largest(12, max, (s) => {
-      sheet.style.setProperty('--sheet', `${s}px`);
-      return sheet.scrollHeight <= room.h + 1 && sheet.scrollWidth <= room.w + 1;
+    fitTask({
+      body: this.body,
+      sign: this.prompt,
+      sheet: this.sheet,
+      grid: this.grid,
+      bars: this.shown,
+      options: this.question?.options ?? [],
+      alone: !!this.how.hidden,
     });
+  }
+
+  /** Материал сменился, а карточки стоят: самые крупные буквы, с которыми он помещается целиком */
+  private fitSheet(): void {
+    const { sheet, prompt } = this;
+    if (!this.tasks) return void this.fitPrompt(12);
+    const room = innerSize(prompt);
+    if (room.w <= 0 || room.h <= 0) return;
+    const fits = (size: number): boolean => {
+      sheet.style.setProperty('--sheet', `${size}px`);
+      return sheet.scrollHeight <= room.h + 1 && sheet.scrollWidth <= room.w + 1;
+    };
+    // слово рвётся, только если целиком не встаёт и самое мелкое
+    for (const wrap of ['normal', '']) {
+      sheet.style.overflowWrap = wrap;
+      if (fits(12)) break;
+    }
+    largest(12, sheetTop(this.body.clientHeight, !!this.how.hidden), fits);
     sheet.classList.toggle('is-long', sheet.scrollHeight > room.h + 1);
     sheet.scrollTop = 0;
-    return sheet.scrollHeight > room.h + 1 ? size * (room.h / sheet.scrollHeight) : size;
-  }
-
-  /** Варианты — ровня: размер один на всех, чтобы он не подсказывал ответ */
-  private fitOptions(stack: boolean): number {
-    const { shown } = this;
-    if (!shown.length || !this.question) return COZY.bars;
-    const room = innerSize(shown[0]!.face);
-    const max = clampTo(shown[0]!.face.clientHeight * (stack ? 0.42 : 0.36), 15, stack ? 20 : 23);
-    const fit = (white: string, wrap: string, min: number): number => {
-      for (const { text } of shown) Object.assign(text.style, { whiteSpace: white, overflowWrap: wrap });
-      return largest(min, max, (s) => {
-        for (const b of shown) b.text.style.fontSize = `${s}px`;
-        return shown.every(({ text }) => text.scrollWidth <= room.w + 1 && text.offsetHeight <= room.h + 1);
-      });
-    };
-    // фразы, которые отличаются одной деталью, проще сравнить, когда каждая — в одну строку
-    const line = fit('nowrap', '', COZY.line - 1);
-    // длинное слово лучше чуть мельче, но целиком; рвётся оно, только если иначе никак
-    let size = fit('', 'normal', 11);
-    if (line >= COZY.line && size < line * 1.25) return fit('nowrap', '', COZY.line - 1);
-    if (shown.some(({ text }) => text.scrollWidth > room.w + 1)) size = fit('', '', 11);
-    // не влезли и самые мелкие буквы — такая раскладка хуже любой, где влезли
-    const over = Math.max(
-      ...shown.map(({ text }) => Math.max(text.offsetHeight / room.h, text.scrollWidth / room.w)),
-    );
-    return over > 1.04 ? size / over / 2 : size;
   }
 
   // ─────────────────────────── ответ ───────────────────────────
@@ -521,38 +457,4 @@ export class QuestionPanel {
   get isAnswered(): boolean {
     return this.answered;
   }
-}
-
-/** Место внутри бумаги — без отступов */
-function innerSize(box: HTMLElement): { w: number; h: number } {
-  const s = getComputedStyle(box);
-  return {
-    w: box.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
-    h: box.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom),
-  };
-}
-
-/** Наибольший размер, который подходит; примеряет его последним. Не подходит ни один — наименьший. */
-function largest(min: number, max: number, fits: (size: number) => boolean): number {
-  let lo = min;
-  let hi = max;
-  if (fits(max)) return max;
-  while (hi - lo > 1) {
-    const mid = (lo + hi) >> 1;
-    if (fits(mid)) lo = mid;
-    else hi = mid;
-  }
-  fits(lo);
-  return lo;
-}
-
-/** Ужать шрифт, пока текст не поместится. Вернёт false, если не помог и самый мелкий. */
-export function shrink(text: HTMLElement, box: HTMLElement, max: number, min: number): boolean {
-  const { w, h } = innerSize(box);
-  if (w <= 0 || h <= 0) return true;
-  for (let size = max; size >= min; size--) {
-    text.style.fontSize = `${size}px`;
-    if (text.scrollWidth <= w + 1 && text.offsetHeight <= h + 1) return true;
-  }
-  return false;
 }

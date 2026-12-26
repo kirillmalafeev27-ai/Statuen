@@ -357,6 +357,81 @@ export const misfits = (page: Page, root: string): Promise<string[]> =>
     });
   }, root);
 
+/** Слова задания и вариантов, разорванные переносом посреди себя (мягкий перенос — не разрыв) */
+export const torn = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const out: string[] = [];
+    for (const box of document.querySelectorAll('.question__prompt, .bar:not([hidden]) .bar__text')) {
+      const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode())
+        for (const { 0: word, index } of n.textContent!.matchAll(/[\p{L}]{2,}/gu)) {
+          const range = document.createRange();
+          range.setStart(n, index);
+          range.setEnd(n, index + word.length);
+          if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) out.push(word);
+        }
+    }
+    return out;
+  });
+
+/**
+ * Какие варианты касаются края карточки. Край вырезан неровно, поэтому берётся с самого холста: светлая
+ * бумага внутри контура. Верх букв с выносом и низ «g» у Rubik — 0,19 и 0,04 кегля от краёв строки.
+ */
+export const crowded = (page: Page, least = 1): Promise<string[]> =>
+  page.evaluate(async (min) => {
+    const bars = [...document.querySelectorAll<HTMLElement>('.bar:not([hidden])')];
+    const paper = (bar: HTMLElement): HTMLCanvasElement => bar.querySelector('.cut__face > canvas.paper')!;
+    const root = document.querySelector<HTMLElement>('.statuen')!;
+    const k = root.getBoundingClientRect().width / root.offsetWidth;
+    // бумага перерезается к следующему кадру
+    const stale = (bar: HTMLElement): boolean => {
+      const { width } = paper(bar);
+      const { width: shown } = paper(bar).getBoundingClientRect();
+      const face = bar.querySelector<HTMLElement>('.cut__face')!;
+      return Math.abs(paper(bar).height - ((face.offsetHeight + 28) * k * width) / shown) > 2;
+    };
+    for (let i = 0; i < 40 && bars.some(stale); i++) await new Promise((r) => setTimeout(r, 25));
+    return bars.flatMap((bar) => {
+      const text = bar.querySelector<HTMLElement>('.bar__text')!;
+      const size = parseFloat(getComputedStyle(text).fontSize) * k;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const rects = [...range.getClientRects()].filter((r) => r.width > 1);
+      const canvas = paper(bar);
+      const box = canvas.getBoundingClientRect();
+      const px = canvas.width / box.width;
+      // читается копия: частое чтение самого холста игры браузер отмечает в консоли
+      const copy = new OffscreenCanvas(canvas.width, canvas.height);
+      const ctx = copy.getContext('2d', { willReadFrequently: true })!;
+      ctx.drawImage(canvas, 0, 0);
+      const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const light = (x: number, y: number): boolean => {
+        const o = (Math.round((y - box.top) * px) * canvas.width + Math.round((x - box.left) * px)) * 4;
+        return data[o + 3]! > 200 && data[o]! + data[o + 1]! + data[o + 2]! > 420;
+      };
+      /** сколько от точки до края бумаги по вертикали: вверх (−1) или вниз (1) */
+      const room = (x: number, from: number, dir: 1 | -1): number => {
+        const mid = (box.top + box.bottom) / 2;
+        let edge = dir < 0 ? box.top : box.bottom - 1;
+        while ((edge - mid) * dir > 0 && !light(x, edge)) edge -= dir / px;
+        return (edge - from) * dir;
+      };
+      const gap = (r: DOMRect, dir: 1 | -1): number => {
+        const from = dir < 0 ? r.top + 0.19 * size : r.bottom - 0.04 * size;
+        let near = Infinity;
+        for (let x = r.left; x < r.right; x += 3) near = Math.min(near, room(x, from, dir));
+        return near;
+      };
+      const first = rects.reduce((a, r) => (r.top < a.top ? r : a));
+      const last = rects.reduce((a, r) => (r.bottom > a.bottom ? r : a));
+      const [up, down] = [gap(first, -1), gap(last, 1)];
+      return Math.min(up, down) < min
+        ? [`«${text.textContent}»: сверху ${up.toFixed(1)}, снизу ${down.toFixed(1)}`]
+        : [];
+    });
+  }, least);
+
 /** Что побывало в задании: после верного ответа оно видно всего долю секунды */
 export async function watchSign(page: Page): Promise<() => Promise<{ text: string; filled: string[] }[]>> {
   await page.evaluate(() => {

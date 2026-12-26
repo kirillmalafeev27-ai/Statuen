@@ -1,0 +1,124 @@
+{
+  "questions": [
+    {
+      "format": "verbindung",
+      "text": "Соедини два предложения в одно.",
+      "display": "Verbinde mit „sowohl … als auch“: „Die Historikerin untersuchte die Briefe aus dem Exil.“ + „Sie wertete die Tagebücher der Widerstandskämpfer aus.“",
+      "options": [
+        "Die Historikerin untersuchte sowohl die Briefe aus dem Exil als auch die Tagebücher der Widerstandskämpfer.",
+        "Die Historikerin untersuchte entweder die Briefe aus dem Exil als auch die Tagebücher der Widerstandskämpfer.",
+        "Die Historikerin untersuchte sowohl die Briefe aus dem Exil oder die Tagebücher der Widerstandskämpfer.",
+        "Die Historikerin untersuchte weder die Briefe aus dem Exil als auch die Tagebücher der Widerstandskämpfer."
+      ],
+      "correct": 0
+    },
+    {
+      "format": "satzvarianten",
+      "text": "Выбери грамматически правильный вариант.",
+      "display": "Das Archiv darf aus konservatorischen Gründen nur einen der beiden Räume nutzen. (entweder … oder – die Handschriften lagern / die restaurierten Karten aufbewahren)",
+      "options": [
+        "Das Archiv darf entweder die Handschriften lagern oder die restaurierten Karten aufbewahren.",
+        "Das Archiv darf entweder die Handschriften lagern als auch die restaurierten Karten aufbewahren.",
+        "Das Archiv darf weder die Handschriften lagern oder die restaurierten Karten aufbewahren.",
+        "Das Archiv darf sowohl die Handschriften lagern oder die restaurierten Karten aufbewahren."
+      ],
+      "correct": 0
+    },
+    {
+      "format": "verbindung",
+      "text": "Соедини два предложения в одно.",
+      "display": "Verbinde mit „weder … noch“: „Der Vertrag erwähnte die zugesagte Entschädigung.“ + „Er erwähnte die politischen Zugeständnisse.“",
+      "options": [
+        "Der Vertrag erwähnte weder die zugesagte Entschädigung noch die politischen Zugeständnisse nicht.",
+        "Der Vertrag erwähnte nicht weder die zugesagte Entschädigung noch die politischen Zugeständnisse.",
+        "Der Vertrag erwähnte weder die zugesagte Entschädigung noch die politischen Zugeständnisse.",
+        "Der Vertrag erwähnte weder die zugesagte Entschädigung oder die politischen Zugeständnisse."
+      ],
+      "correct": 2
+    },
+    {
+      "format": "umformung",
+      "text": "Преобразуй предложение по заданию.",
+      "display": "Mit „nicht nur … sondern auch“ umformen: „Die Chronistin beschrieb die Belagerung detailreich. Sie ordnete die Ereignisse politisch ein.“",
+      "options": [
+        "Die Chronistin beschrieb nicht nur die Belagerung detailreich sondern auch sie ordnete die Ereignisse politisch ein.",
+        "Die Chronistin beschrieb nicht nur die Belagerung detailreich, sondern ordnete auch die Ereignisse politisch ein.",
+        "Die Chronistin beschrieb sowohl die Belagerung detailreich, sondern auch ordnete die Ereignisse politisch ein.",
+        "Die Chronistin beschrieb nicht nur die Belagerung detailreich, aber ordnete auch die Ereignisse politisch ein."
+      ],
+      "correct": 1
+    },
+    {
+      "format": "satzvarianten",
+      "text": "Выбери грамматически правильный вариант.",
+      "display": "Trotz erheblicher Schäden blieb die mittelalterliche Brücke für die Bevölkerung nutzbar. (zwar … aber – beschädigt sein / weiterhin begehbar bleiben)",
+      "options": [
+        "Die mittelalterliche Brücke war zwar beschädigt, aber sie blieb weiterhin begehbar.",
+        "Die mittelalterliche Brücke war zwar beschädigt, sondern sie blieb weiterhin begehbar.",
+        "Die mittelalterliche Brücke war einerseits beschädigt, aber sie blieb weiterhin begehbar.",
+        "Die mittelalterliche Brücke war zwar beschädigt, oder sie blieb weiterhin begehbar."
+      ],
+      "correct": 0
+    },
+    {
+      "format": "verbindung",
+      "text": "Соедини два предложения в одно.",
+      "display": "Verbinde mit „einerseits … andererseits“: „Die Reform stärkte die zentrale Verwaltung.“ + „Sie beschränkte die Mitbestimmung der Stände.“",
+      "options": [
+        "Einerseits stärkte die Reform die zentrale Verwaltung, andererseits sie beschränkte die Mitbestimmung der Stände.",
+        "Einerseits stärkte die Reform die zentrale Verwaltung, sondern andererseits beschränkte sie die Mitbestimmung der Stände.",
+        "Einerseits stärkte die Reform die zentrale Verwaltung, andererseits beschränkte sie die Mitbestimmung der Stände.",
+        "Zwar stärkte die Reform die zentrale Verwaltung, andererseits beschränkte sie die Mitbestimmung der Stände."
+      ],
+      "correct": 2
+    },
+    {
+      "format": "satzvarianten",
+      "text": "Выбери грамматически правильный вариант.",
+      "display": "In der Ausstellung wird deutlich, wie stark sich die Forschungsergebnisse gegenseitig beeinflussen. (je … desto – genauer die Datierung werden / überzeugender sich die historische Deutung gestalten)",
+      "options": [
+        "Je genauer die Datierung wird, desto überzeugender gestaltet sich die historische Deutung.",
+        "Je genauer wird die Datierung, desto überzeugender gestaltet sich die historische Deutung.",
+        "Je genauer die Datierung wird, desto überzeugender sich die historische Deutung gestaltet.",
+        "Je genauer die Datierung wird, umso überzeugender sich die historische Deutung gestaltet."
+      ],
+      "correct": 0
+    },
+    {
+      "format": "fehlerkorrektur",
+      "text": "В предложении одна ошибка. Выбери исправленный вариант.",
+      "display": "Der Friedensschluss war zwar umstritten, sondern er beendete die jahrelangen Kämpfe vorläufig.",
+      "options": [
+        "Der Friedensschluss war zwar umstritten, aber er beendete die jahrelangen Kämpfe vorläufig.",
+        "Der Friedensschluss war zwar umstritten, sondern er beendete die jahrelangen Kämpfe vorläufig.",
+        "Der Friedensschluss war entweder umstritten, aber er beendete die jahrelangen Kämpfe vorläufig.",
+        "Der Friedensschluss war zwar umstritten, oder er beendete die jahrelangen Kämpfe vorläufig."
+      ],
+      "correct": 0
+    },
+    {
+      "format": "umformung",
+      "text": "Преобразуй предложение по заданию.",
+      "display": "Mit „sowohl … als auch“ umformen: „Der Gesandte verhandelte über Handelsrechte. Er setzte sich für religiöse Toleranz ein.“",
+      "options": [
+        "Der Gesandte verhandelte sowohl über Handelsrechte oder setzte sich für religiöse Toleranz ein.",
+        "Der Gesandte verhandelte entweder über Handelsrechte als auch setzte sich für religiöse Toleranz ein.",
+        "Der Gesandte verhandelte sowohl über Handelsrechte als auch setzte sich für religiöse Toleranz ein.",
+        "Der Gesandte verhandelte sowohl über Handelsrechte als auch für religiöse Toleranz."
+      ],
+      "correct": 2
+    },
+    {
+      "format": "verbindung",
+      "text": "Соедини два предложения в одно.",
+      "display": "Verbinde mit „entweder … oder“: „Die Delegation reist noch vor Sonnenaufgang ab.“ + „Sie wartet auf die schriftliche Antwort des Königs.“",
+      "options": [
+        "Entweder reist die Delegation noch vor Sonnenaufgang ab, oder sie wartet auf die schriftliche Antwort des Königs.",
+        "Entweder die Delegation reist noch vor Sonnenaufgang ab, oder sie wartet auf die schriftliche Antwort des Königs.",
+        "Entweder reist die Delegation noch vor Sonnenaufgang ab, noch wartet sie auf die schriftliche Antwort des Königs.",
+        "Entweder reist die Delegation noch vor Sonnenaufgang ab, als sie wartet auf die schriftliche Antwort des Königs."
+      ],
+      "correct": 0
+    }
+  ]
+}

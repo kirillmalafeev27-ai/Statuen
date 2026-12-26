@@ -38,6 +38,10 @@ export function isLongOptions(options: readonly string[]): boolean {
   });
 }
 
+/** Вариант — целое предложение, а не группа слов. Тире между двумя пропусками — не слово */
+export const isSentence = (option: string): boolean =>
+  option.split(/\s+/).filter((w) => /\p{L}/u.test(w)).length > 6;
+
 /** Кусок строки; `filled` — вставленный ответ */
 export interface Piece {
   text: string;

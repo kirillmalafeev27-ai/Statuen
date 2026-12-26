@@ -2,6 +2,7 @@
 import { EXERCISE_FORMATS } from '../../server/generation/exerciseFormats';
 import type { Question } from '../../src/shared/questions/types';
 import { typeset } from '../../src/shared/questions/typeset';
+import { LIVE as RECORDED } from '../live';
 
 const task = (id: string, q: Partial<Question> & { prompt: string; options: string[] }): Question => ({
   id,
@@ -78,3 +79,17 @@ export const HARD: Question[] = [
   task('zwei', { format: 'luecke', prompt: 'Das Museum ___ um acht.', options: ['öffnet', 'öffnen'] }),
   LISTENING,
 ];
+
+/** Настоящие ответы модели: такой длины и формы задания приходят в игре */
+export const LIVE: Question[] = Object.entries(RECORDED).flatMap(([name, list]) =>
+  list.map((t, i) =>
+    task(`${name}-${i + 1}`, {
+      format: t.format ?? 'audio',
+      instruction: t.text,
+      prompt: t.display,
+      options: t.options.map((o) => typeset(o, t.audioText ? 'ru' : 'de')),
+      correctIndex: t.correct,
+      ...(t.audioText ? { audioText: t.audioText, promptLang: 'ru', optionsLang: 'ru' } : {}),
+    }),
+  ),
+);
