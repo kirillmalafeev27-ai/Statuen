@@ -92,6 +92,43 @@ export function answerLetterToIndex(letter: unknown): number {
   );
 }
 
+/** Предлоги, от которых зависит падеж; через дробь — слитные формы: «im» и «ins» — один «in». */
+const PREPOSITIONS: ReadonlyMap<string, string> = new Map(
+  `an/am/ans auf/aufs hinter in/im/ins neben über unter vor zwischen durch für gegen ohne um aus bei/beim
+   mit nach seit von/vom zu/zum/zur gegenüber wegen trotz während statt innerhalb außerhalb`
+    .split(/\s+/)
+    .flatMap((forms) => forms.split('/').map((word, _, [full]) => [word, full!] as const)),
+);
+
+function prepositionsOf(option: string): string {
+  const words = normalizeText(option).split(/[^a-zäöüß]+/);
+  return [...new Set(words.flatMap((word) => PREPOSITIONS.get(word) ?? []))].sort().join(' ');
+}
+
+/** Предложение на «entweder», где слова до «oder» разложены по алфавиту: порядок там не важен. */
+function entwederKey(option: string): string {
+  const [, first, second] = /^entweder (.+?),? oder (.+)$/.exec(normalizeText(option)) ?? [];
+  return first && second ? `${first.split(' ').sort().join(' ')} | ${second}` : '';
+}
+
+/**
+ * Второй верный ответ код в общем случае не видит, но два случая видны по самим словам. Это машинная
+ * сторона запретов из grammarRules.ts, своя у «Статуй»: в других играх серии её нет.
+ */
+function secondAnswer(topic: string | null, options: readonly string[]): string | null {
+  if (topic === 'Kasus unterscheiden') {
+    // «auf den Tisch» и «neben den Tisch»: падеж верен у обоих.
+    const used = new Set(options.map(prepositionsOf).filter(Boolean));
+    if (used.size > 1) return 'verschiedene Präpositionen in den Optionen';
+  }
+  if (topic === 'Doppelkonjunktionen') {
+    // «Entweder reist sie ab, oder …» и «Entweder sie reist ab, oder …»: верны оба.
+    const keys = options.map(entwederKey).filter(Boolean);
+    if (new Set(keys).size < keys.length) return 'nur die Stellung nach „entweder“ verschieden';
+  }
+  return null;
+}
+
 /** Задание в формате генератора — так его отдаёт API (как в Morskoy). */
 export interface GeneratedQuestion {
   format: FormatId | null;
@@ -208,6 +245,9 @@ export function validateQuestion(raw: unknown, context: ValidationContext = {}):
   if (Math.max(...lengths) > 5 * Math.min(...lengths)) {
     return reject('Optionen zu unterschiedlich lang');
   }
+
+  const second = secondAnswer(resolveTopic(context.grammarTopic), options);
+  if (second) return reject(second);
 
   return {
     ok: true,

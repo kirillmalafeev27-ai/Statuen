@@ -77,11 +77,11 @@ describe('генерация заданий', () => {
       content: `AUFGABEN
 1. Format: luecke
 Anweisung: Выбери правильный вариант.
-Aufgabe: Nach dem Unterricht dankt Lena ___ für die Hilfe.
-A) ihrem neuen Lehrer
-B) ihren neuen Lehrer
-C) ihr neuer Lehrer
-D) ihres neuen Lehrers
+Aufgabe: Der Schüler dankt ___ nach dem Unterricht für die Hilfe.
+A) seinem neuen Lehrer
+B) seinen neuen Lehrer
+C) sein neuer Lehrer
+D) seines neuen Lehrers
 
 2. Format: luecke
 Anweisung: Выбери правильный вариант.
@@ -92,7 +92,7 @@ C) der
 D) des
 
 LÖSUNGEN
-1: A = ihrem neuen Lehrer
+1: A = seinem neuen Lehrer
 2: A = dem`,
     }));
     const service = new QuizService({ env: ENV, fetch: ai.fetchImpl, log: quiet });
@@ -103,7 +103,7 @@ LÖSUNGEN
     });
     expect(questions).toHaveLength(1);
     expect(questions[0]).toMatchObject({ format: 'luecke' });
-    expect(questions[0]!.options[questions[0]!.correct]).toBe('ihrem neuen Lehrer');
+    expect(questions[0]!.options[questions[0]!.correct]).toBe('seinem neuen Lehrer');
     const prompt = String((ai.calls[0]!.body.messages as { content: string }[]).at(-1)?.content);
     expect(prompt).toMatch(/GRAMMATIKTHEMA: Kasus unterscheiden/);
   });

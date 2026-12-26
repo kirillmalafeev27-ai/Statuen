@@ -15,7 +15,9 @@ import type { FormatId } from './exerciseFormats.ts';
  *
  * Тексты правил совпадают с Morskoy и Druckmaschine дословно: правите тему — правьте во всех играх
  * серии (тест tests/generation.test.ts сверяет, что у каждой темы клиента есть правила).
- * Единственное исключение — «Kasus unterscheiden»: этой темы пока нет в Morskoy.
+ * Исключений два, оба — после проверки на живой модели (docs/GENERATION.md): у «Kasus unterscheiden»
+ * и «Doppelkonjunktionen» правила допускали задания с двумя верными ответами. Здесь они исправлены,
+ * в других играх серии ещё прежние. Темы «Kasus unterscheiden» в Morskoy пока нет вовсе.
  */
 
 export interface TopicRules {
@@ -322,9 +324,11 @@ Kasus prüfen: die Frage stellen (Wem hilft er? → dem Freund) oder durch ein P
 Zwei Objekte: Dativ = Person, Akkusativ = Sache ("Ich schenke meinem Bruder einen Ball.").
 Niveau: A1 nur Nominativ gegen Akkusativ; A2 dazu Dativ (Dativverben, Dativpräpositionen, Wechselpräpositionen); ab B1 auch Genitiv; B2/C1 auch Genitivpräpositionen, n-Deklination und Adjektivendungen.`,
     design: `Geprüft wird die KASUSENTSCHEIDUNG selbst: Der Lernende leitet aus der Funktion im Satz ab, welcher Kasus verlangt ist, und wählt dann die passende Form.
-Beste Konstruktion (ab A2): Die 4 Optionen sind DIESELBE Nominalphrase in vier verschiedenen Kasus ("ihr neuer Lehrer / ihren neuen Lehrer / ihrem neuen Lehrer / ihres neuen Lehrers"); der Satz lässt genau einen davon zu. Das geht nur mit einem Maskulinum im Singular, dort sind alle vier Formen verschieden. Bei Femininum, Neutrum und Plural fallen Formen zusammen: Dort nur Kasus gegenüberstellen, die sich in der Form unterscheiden (Femininum: Akkusativ "die" gegen Dativ "der"), und nie zwei formgleiche Optionen anbieten, wenn beide zur Lücke passen.
+Beste Konstruktion (ab A2): Die 4 Optionen sind DIESELBE Nominalphrase in vier verschiedenen Kasus ("sein neuer Lehrer / seinen neuen Lehrer / seinem neuen Lehrer / seines neuen Lehrers"); der Satz lässt genau einen davon zu. Das geht nur mit einem Maskulinum im Singular, dort sind alle vier Formen verschieden. Bei Femininum, Neutrum und Plural fallen Formen zusammen: Dort nur Kasus gegenüberstellen, die sich in der Form unterscheiden (Femininum: Akkusativ "die" gegen Dativ "der"), und nie zwei formgleiche Optionen anbieten, wenn beide zur Lücke passen.
 Der Satz enthält ein Signal, das den Kasus eindeutig festlegt (Verb, Präposition, wohin/wo, Besitzer, Satzgliedrolle). Die Distraktoren sind die Nachbarkasus, die in einem ähnlichen Satz richtig wären.
-Musteraufgabe (luecke): "Nach dem Unterricht dankt Lena ___ für die Hilfe." → A) ihrem neuen Lehrer (danken + Dativ) B) ihren neuen Lehrer (Akkusativ, russische Interferenz) C) ihr neuer Lehrer (Nominativ) D) ihres neuen Lehrers (Genitiv).
+Steht ein Nominativ unter den Optionen, zeigt auch der ANDERE Mitspieler im Satz seinen Kasus, sonst bleibt offen, wer handelt. Drei sichere Satzmuster: ein eindeutiges Pronomen (ich, du, er, wir, mich, dich, ihn, ihm — nicht "sie" oder "es"): "Heute besucht er ___." | ein Maskulinum mit Artikelwort am Satzanfang: "Der Schüler besucht ___." | ein Subjekt im Plural am Satzanfang, wenn die Lücke im Singular steht: "Die Kinder besuchen ___."
+Steht eine Präposition in den Optionen, ist es in allen 4 DIESELBE; variiert wird nur der Kasus dahinter. Wohin gegen wo prüft am besten eine Mehrfachlücke: "Er stellt die Vase (1) ___, jetzt steht sie (2) ___." → richtig: auf den Tisch – auf dem Tisch; falsch: die drei anderen Kombinationen dieser beiden Formen.
+Musteraufgabe (luecke): "Der Schüler dankt ___ nach dem Unterricht für die Hilfe." → A) seinem neuen Lehrer (danken + Dativ) B) seinen neuen Lehrer (Akkusativ, russische Interferenz) C) sein neuer Lehrer (Nominativ) D) seines neuen Lehrers (Genitiv).
 Wirkungsvolle Kerne, im Block abwechseln: (1) Subjekt gegen Objekt, besonders bei Inversion ("Den Hund beißt der Mann" – wer beißt?); (2) Akkusativ gegen Dativ beim Verb (sehen/helfen, fragen/antworten, besuchen/gratulieren, anrufen/zuhören); (3) Wechselpräposition: wohin gegen wo; (4) Dativ-Person gegen Akkusativ-Sache bei geben/schenken/zeigen, als Mehrfachlücke mit zwei Nominalphrasen im selben Satz (die Optionen sind die 2×2-Matrix aus richtiger und vertauschter Kasuszuordnung); (5) Genitiv als Besitzer gegen Dativ ("das Auto des Vaters" gegen "dem Vater"); (6) Fehlerkorrektur: der Satz enthält genau einen Kasusfehler; (7) selten, höchstens eine pro Block und erst ab A2: Frage nach einem markierten Satzglied ("Der Wolf beobachtet [den Jäger]. Welche Frage passt zum markierten Satzglied?" → "Wen beobachtet der Wolf?" gegen "Wer beobachtet den Jäger?" und "Wem beobachtet der Wolf?").
 Stufung: A1 nur Nominativ gegen Akkusativ im Maskulinum Singular (der/den, ein/einen, mein/meinen), als Mehrfachlücke (Subjekt und Objekt im selben Satz, 2×2-Matrix aus richtiger und vertauschter Zuordnung) oder als Satzvarianten/Fehlerkorrektur mit vertauschten Rollen; Dativ- und Genitivformen erscheinen auf A1 auch nicht als Distraktoren. A2: Akkusativ gegen Dativ, mit Wechselpräpositionen; eine Genitivform höchstens als vierte Option der Vier-Kasus-Konstruktion. Ab B1 alle vier Kasus. B2/C1: Eine Aufgabe darf zwei Kasusentscheidungen verlangen oder Adjektivendung, n-Deklination und Genitivpräpositionen einbeziehen.`,
     formats: [
@@ -342,6 +346,11 @@ Wechselpräposition mit der falschen Richtungsfrage (Ich lege das Buch auf dem T
 Genitiv nicht erkannt (das Auto dem Vater statt des Vaters) oder Genitiv statt Dativ (Ich gebe des Kindes ein Buch).
 Person im Akkusativ statt im Dativ (Ich schenke meinen Bruder einen Ball), Subjekt und Objekt verwechselt (bei "Den Hund beißt der Mann" den Hund für das Subjekt halten), Femininum: die gegen der.`,
     avoid: `Keine Aufgabe, in der zwei Optionen formgleich sind und beide zum Satz passen (Femininum, Neutrum und Plural: Nominativ = Akkusativ) — das wäre eine doppelte Lösung.
+Keine verschiedenen Präpositionen in den Optionen: "Ich stelle sie auf den Tisch." und "Ich stelle sie neben den Tisch." sind BEIDE richtig.
+Kein Personenname und kein Femininum oder Neutrum im Singular als Mitspieler, wenn ein Nominativ unter den Optionen steht und keine Präposition den Kasus festlegt — sie zeigen ihren Kasus nicht: "Im Museum fotografiert Jonas ___." und "Gestern besuchte die Klasse ___." erlauben "den Maler" UND "der Maler".
+Kein Nomen direkt vor der geprüften Nominalphrase, wenn der Genitiv falsch sein soll: "Am Abend hilft der Sohn ___." erlaubt "dem Maler" UND "des Malers" (der Sohn des Malers hilft).
+Kein Nomen, dessen Akkusativ Singular wie der Dativ Plural aussieht (den Kollegen, den Studenten, den Rahmen), wenn der Dativ richtig ist: "Er dankt den Kollegen." ist als Dativ Plural auch richtig.
+Kein Rollentausch zwischen zwei Personen oder Tieren, außer die Situation sagt, wer handelt: Auch "Den Mann sieht der Hund." ist ein richtiger Satz. Sicher ist der Tausch zwischen Person und Sache (der Mann – den Apfel).
 Keine Wechselpräposition ohne eindeutiges wohin/wo-Signal im Verb: legen, stellen, setzen, gehen, fahren gegen liegen, stehen, sitzen, sein, wohnen.
 Keine Optionsliste aus bloßen Artikeln ("dem / den / der / des"): Die ganze Nominalphrase gehört in die Option.
 Keine Aufgabe, die nur nach dem NAMEN des Kasus fragt ("Welcher Kasus ist das?") — der Lernende wendet den Kasus an, er benennt ihn nicht.
@@ -858,20 +867,22 @@ Keine Optionen, die zusätzlich den Inhalt der Aussage verändern.`,
   },
 
   Doppelkonjunktionen: {
-    rule: `sowohl ... als auch (beides): "Er spricht sowohl Englisch als auch Spanisch."
-entweder ... oder (eins von beiden): "Wir gehen entweder ins Kino oder ins Theater." Am Satzanfang mit Inversion: "Entweder gehen wir ins Kino, oder wir bleiben zu Hause."
+    rule: `sowohl ... als auch (beides): "Er spricht sowohl Englisch als auch Spanisch." Verbindet nur gleichartige TEILE EINES Satzes (Nomen, Adjektive, Präpositionalgruppen, Infinitive, Partizipien), nie zwei Hauptsätze und nie zwei konjugierte Verben im Hauptsatz. | Falsch: "Er verhandelte sowohl über Geld als auch setzte sich für Frieden ein."
+entweder ... oder (eins von beiden): "Wir gehen entweder ins Kino oder ins Theater." Am Satzanfang sind BEIDE Stellungen richtig: "Entweder gehen wir ins Kino, oder wir bleiben zu Hause." und "Entweder wir gehen ins Kino, oder wir bleiben zu Hause." | Falsch: "Entweder gehen wir ins Kino, oder bleiben wir zu Hause."
 weder ... noch (keins von beiden) — KEINE zusätzliche Verneinung: "Er trinkt weder Kaffee noch Tee." | Falsch: "Er trinkt nicht weder Kaffee noch Tee."
 nicht nur ... sondern auch: "Sie ist nicht nur klug, sondern auch fleißig." (Komma vor sondern!)
 zwar ... aber (Einschränkung): "Die Wohnung ist zwar klein, aber sehr gemütlich."
 einerseits ... andererseits (zwei Seiten): "Einerseits will ich reisen, andererseits fehlt mir das Geld."
 je ... desto/umso: "je" leitet einen NEBENSATZ ein (Verb am Ende), "desto/umso" einen Hauptsatz mit INVERSION, beide mit Komparativ: "Je mehr ich lerne, desto besser verstehe ich." | Falsch: "Je mehr ich lerne, desto ich verstehe besser." | Falsch: "Je ich mehr lerne, ..."
-PARALLELITÄT: Beide Teile müssen dieselbe grammatische Struktur verbinden (zwei Nomen, zwei Verben, zwei Sätze). Falsch: "Er ist sowohl klug als auch er arbeitet viel."`,
+PARALLELITÄT: Beide Teile müssen dieselbe grammatische Struktur haben (zwei Nomen, zwei Infinitive, zwei Sätze — zwei Sätze aber nie mit "sowohl ... als auch"). Falsch: "Er ist sowohl klug als auch er arbeitet viel."`,
     design: `Der Kontext muss die logische Beziehung eindeutig festlegen: beides, eines von beidem, keines von beidem, Steigerung, Einschränkung, Gegenüberstellung, Verhältnis.
-Format Satzverbindung: zwei Einzelsätze im display, vier vollständige Verbindungen als Optionen. So wird zugleich die Wortstellung geprüft.`,
+Format Satzverbindung: zwei Einzelsätze im display, vier vollständige Verbindungen als Optionen. So wird zugleich die Wortstellung geprüft.
+Die Einzelsätze müssen zum Paar passen. "sowohl ... als auch": gleiches Subjekt, gleiches Verb, nur EIN Satzglied verschieden ("Er spricht Englisch." + "Er spricht Spanisch."). "weder ... noch": beide Einzelsätze verneint ("Er trinkt keinen Kaffee." + "Er trinkt keinen Tee."). Für zwei Sätze mit verschiedenen Verben nimm "nicht nur ... sondern auch", "einerseits ... andererseits", "zwar ... aber" oder "entweder ... oder".`,
     formats: ['verbindung', 'satzvarianten', 'umformung', 'fehlerkorrektur'],
-    traps: `Falsches Paar (sowohl ... oder, entweder ... noch, weder ... oder), zusätzliche Verneinung bei "weder ... noch", fehlende Inversion nach "entweder" am Satzanfang, fehlendes Komma vor "sondern", "je ... desto" ohne Verbendstellung im je-Satz oder ohne Inversion im desto-Satz, fehlende Parallelität der verbundenen Teile.`,
+    traps: `Falsches Paar (sowohl ... oder, entweder ... noch, weder ... oder), zusätzliche Verneinung bei "weder ... noch", fehlende Inversion nach "andererseits" oder "noch" (..., andererseits mir fehlt das Geld), Inversion nach "oder" (..., oder bleiben wir zu Hause), fehlendes Komma vor "sondern", "je ... desto" ohne Verbendstellung im je-Satz oder ohne Inversion im desto-Satz, fehlende Parallelität der verbundenen Teile.`,
     avoid: `Keine Aufgabe, in der zwei Paare logisch passen.
-Keine Optionen, die zusätzlich die Verbform verändern.`,
+Keine Optionen, die zusätzlich die Verbform verändern.
+Nie die Stellung nach "entweder" prüfen: "Entweder reist sie ab, oder ..." und "Entweder sie reist ab, oder ..." sind BEIDE richtig — in derselben Aufgabe wären sie eine doppelte Lösung.`,
   },
 
   'als vs. wenn': {

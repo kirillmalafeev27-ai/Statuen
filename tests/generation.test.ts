@@ -11,6 +11,7 @@ import {
 import { parseTextExercises } from '../server/generation/textFormat.ts';
 import { promptLines } from '../src/shared/taskText';
 import { GRAMMAR_TOPICS } from '../src/shared/questions/topics';
+import { LIVE } from './live';
 
 /**
  * Движок генерации, перенесённый из Morskoy: те же проверки, что в его test/exercise-rules.test.js
@@ -94,8 +95,8 @@ describe('тема «Kasus unterscheiden»', () => {
       {
         format: 'luecke',
         text: 'Выбери правильный вариант.',
-        display: 'Nach dem Unterricht dankt Lena ___ für die Hilfe.',
-        options: ['ihrem neuen Lehrer', 'ihren neuen Lehrer', 'ihr neuer Lehrer', 'ihres neuen Lehrers'],
+        display: 'Der Schüler dankt ___ nach dem Unterricht für die Hilfe.',
+        options: ['seinem neuen Lehrer', 'seinen neuen Lehrer', 'sein neuer Lehrer', 'seines neuen Lehrers'],
         correct: 0,
       },
       { grammarTopic: topic },
@@ -130,6 +131,82 @@ describe('тема «Kasus unterscheiden»', () => {
       { grammarTopic: topic },
     );
     expect(result.ok).toBe(true);
+  });
+});
+
+/**
+ * По правилам серии живая модель сочинила задания с двумя верными ответами (tests/live). Правила двух тем
+ * здесь исправлены, а в других играх серии ещё прежние: тест заметит, если файл возьмут оттуда.
+ */
+describe('верный ответ — один', () => {
+  const kasus = 'Kasus unterscheiden';
+  const doppel = 'Doppelkonjunktionen';
+
+  it('правила падежей не дают второму ответу подойти', () => {
+    const block = renderTopicBlock(kasus);
+    expect(block).toMatch(/Steht eine Präposition in den Optionen, ist es in allen 4 DIESELBE/);
+    expect(block).toMatch(/Keine verschiedenen Präpositionen/);
+    expect(block).toMatch(/Kein Personenname und kein Femininum oder Neutrum/);
+    expect(block).toMatch(/Kein Nomen direkt vor der geprüften Nominalphrase/);
+    expect(block).toMatch(/Kein Nomen, dessen Akkusativ Singular wie der Dativ Plural aussieht/);
+    expect(block).toMatch(/Kein Rollentausch zwischen zwei Personen/);
+    // прежний образец сам был таким: «dankt Lena ihr neuer Lehrer» — благодарит учитель
+    expect(block).not.toMatch(/dankt Lena/);
+  });
+
+  it('правила двойных союзов: порядок слов после «entweder» свободный, «sowohl» предложений не соединяет', () => {
+    const block = renderTopicBlock(doppel);
+    expect(block).toMatch(/Am Satzanfang sind BEIDE Stellungen richtig/);
+    expect(block).toMatch(/Nie die Stellung nach "entweder" prüfen/);
+    expect(block).not.toMatch(/fehlende Inversion nach "entweder"/);
+    expect(block).toMatch(/nie zwei Hauptsätze und nie zwei konjugierte Verben/);
+  });
+
+  it.each([
+    ['kasus-a2', kasus, [3, 8]],
+    ['doppel-c1', doppel, [10]],
+  ] as const)(
+    'что видно по самим словам, отсеивает код, а хорошее не трогает: %s',
+    (name, topic, doubtful) => {
+      const rejected = LIVE[name].flatMap((task, i) =>
+        validateQuestion(task, { grammarTopic: topic }).ok ? [] : [i + 1],
+      );
+      expect(rejected).toEqual(doubtful);
+    },
+  );
+
+  it.each([
+    [
+      kasus,
+      'mehrfachluecke',
+      'Er stellt die Vase (1) ___, jetzt steht sie (2) ___.',
+      [
+        'auf den Tisch – auf dem Tisch',
+        'auf dem Tisch – auf den Tisch',
+        'auf den Tisch – auf den Tisch',
+        'auf dem Tisch – auf dem Tisch',
+      ],
+    ],
+    [
+      kasus,
+      'bedeutung',
+      '— Wohin geht ihr nach der Führung? — Wir gehen ___.',
+      ['in den alten Park', 'im alten Park', 'in der alte Park', 'ins alten Park'],
+    ],
+    [
+      doppel,
+      'verbindung',
+      'Verbinde mit „entweder … oder“: „Wir gehen ins Museum.“ + „Wir bleiben zu Hause.“',
+      [
+        'Entweder gehen wir ins Museum, oder wir bleiben zu Hause.',
+        'Entweder gehen wir ins Museum, oder bleiben wir zu Hause.',
+        'Entweder gehen wir ins Museum, noch wir bleiben zu Hause.',
+        'Sowohl gehen wir ins Museum, oder wir bleiben zu Hause.',
+      ],
+    ],
+  ])('задание по новым правилам проходит: %s, %s', (grammarTopic, format, display, options) => {
+    const task = { format, text: 'Выбери правильный вариант.', display, options, correct: 0 };
+    expect(validateQuestion(task, { grammarTopic })).toMatchObject({ ok: true, question: { format } });
   });
 });
 
